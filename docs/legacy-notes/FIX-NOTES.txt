@@ -1,0 +1,7 @@
+MAFIA ACADEMY — targeted fixes
+
+1) api.php: replaced PHP 7.4 array unpacking in chat history append with array_merge(), so this endpoint parses on PHP 7.3.
+2) login.html/avatar.js: added five selectable original Mafia Academy preset avatar designs in registration. Users can select a preset and then customize it using the existing avatar controls. Uploading a personal photo remains optional.
+
+The preset designs use original generic classic-mafia archetypes and do not reproduce Godfather film stills or actor likenesses.
+No other gameplay, dashboard, API, database, realtime, or 3D files were intentionally changed.
