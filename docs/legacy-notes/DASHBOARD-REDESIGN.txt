@@ -1,0 +1,20 @@
+MAFIA ACADEMY - Dashboard redesign
+
+Modified files
+1) index.html  - dashboard markup, CSS and dashboard JavaScript only.
+   Game room markup (#room), 3D (academy3d.js), voice, chat, voting and the
+   api()/tx()/poll()/show() flow are unchanged except these small hooks in show():
+   hide the guest landing for logged-in users, call layout()/route(), and record
+   a "game ended" notification.
+2) api.php     - ONLY the "home" action response gained three additive fields:
+   xp, wins, rank (the player's own numbers; previously only top-10 players had them).
+   No endpoint, column or table was renamed, added or removed.
+3) DASHBOARD-REDESIGN.txt (this file, new).
+
+Sections (sidebar, URL hash): #home #profile #notifications #friends #rooms #board #settings
+- Profile picture is saved with the existing "profile" action (sends only the portrait id).
+  It never sends a name. Username is changed only in Settings (existing "profile_update", 10-day rule).
+- Notifications and recent activity are stored on this device (localStorage) from real events
+  (game results, room entries, profile saves). The server has no notifications API.
+- Friends: the server has no friends system, so the page says so and offers room-code invites.
+- Games played / losses are not recorded by the backend, so they are not shown.
