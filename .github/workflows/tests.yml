@@ -1,1 +1,40 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend-realtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo, pdo_sqlite, sqlite3, mbstring
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: realtime/package-lock.json
+
+      - name: PHP syntax check
+        run: |
+          php -l backend/api.php
+          php -l backend/admin-config.php
+          php -l backend/check.php
+
+      - name: JS syntax check
+        run: |
+          node --check realtime/server.js
+          for f in legacy-web/*.js; do node --check "$f"; done
+
+      - name: Realtime + voice signaling tests (real PHP backend, SQLite)
+        working-directory: realtime
+        run: |
+          npm ci
+          npm test
 
