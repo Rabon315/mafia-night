@@ -2,9 +2,14 @@
 # until the native apps replace it. Build from the repository root.
 FROM php:8.3-apache
 
-RUN docker-php-ext-install pdo_sqlite \
-    && mkdir -p /var/data \
-    && chown -R www-data:www-data /var/data
+# Official php images normally ship pdo_sqlite already; only build it if it is missing.
+RUN php -m | grep -qi '^pdo_sqlite$' \
+    || (apt-get update \
+        && apt-get install -y --no-install-recommends libsqlite3-dev pkg-config \
+        && docker-php-ext-install pdo_sqlite \
+        && rm -rf /var/lib/apt/lists/*)
+
+RUN mkdir -p /var/data && chown -R www-data:www-data /var/data
 
 COPY backend/ /var/www/html/
 COPY legacy-web/ /var/www/html/
