@@ -1,0 +1,4 @@
+{
+  "apiUrl": "https://YOUR-PHP-HOST/",
+  "rtUrl": "wss://YOUR-REALTIME-HOST"
+}

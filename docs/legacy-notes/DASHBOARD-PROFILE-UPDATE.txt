@@ -1,0 +1,7 @@
+MAFIA ACADEMY - Dashboard profile update
+- Dashboard notification bell now opens a notification panel (currently shows empty state).
+- Clicking the profile portrait/name jumps to profile editing.
+- Profile editor now includes display-name editing.
+- Display name can be changed once every 10 days; the restriction is enforced server-side.
+- Name changes update the user record and references in active room state/chat.
+- Existing avatar/profile selection remains available.
