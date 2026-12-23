@@ -1,0 +1,291 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MAFIA ACADEMY — بازی</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<style>
+:root{--gold:#70A58A;--gold2:#E8E4D8;--cream:#E8E4D8;--line:rgba(112,165,138,.38)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#080B0A;color:var(--cream);font:15px/1.7 Vazirmatn,Tahoma,sans-serif}
+#stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%}
+.glass{background:linear-gradient(155deg,#101614d9,#080B0Ae6);border:1px solid var(--line);border-radius:4px;backdrop-filter:blur(8px);box-shadow:0 14px 40px #000a}
+#hud{position:fixed;top:0;inset-inline:0;display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(#080B0Ae6,transparent);z-index:5}
+#hud h1{margin:0;font:800 16px Cinzel,Georgia,serif;letter-spacing:3px;color:var(--gold2);direction:ltr}
+.chip{padding:3px 12px;border:1px solid var(--line);border-radius:30px;background:#080B0Ab0;font-size:13px;color:var(--gold2);white-space:nowrap}
+#role{border-color:var(--gold);font-weight:700}#hud .sp{flex:1}
+button{font:inherit;cursor:pointer;color:var(--gold2);background:#101614;border:1px solid var(--line);border-radius:4px;padding:7px 16px;transition:.2s}
+button:hover:not(:disabled){border-color:var(--gold);background:#70A58A1f}button:disabled{opacity:.4;cursor:not-allowed}
+button.pri{background:linear-gradient(#E8E4D8,#39765D);color:#101614;border:0;font-weight:900}
+#players{position:fixed;top:64px;inset-inline-start:14px;width:230px;max-height:calc(100% - 140px);overflow:auto;padding:10px;z-index:4}
+#players h3,#chat h3{margin:0 0 6px;font-size:13px;color:var(--gold);letter-spacing:1px}
+.pl{display:flex;align-items:center;gap:8px;width:100%;margin:3px 0;padding:5px 8px;text-align:start}.pl img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)}
+.pl small{display:block;color:#A8B1AA;font-size:11px;line-height:1.3}.pl.dead{opacity:.45;text-decoration:line-through}.pl.sel{outline:2px solid var(--gold2)}
+#chat{position:fixed;bottom:76px;inset-inline-end:14px;width:290px;z-index:4;padding:10px}
+#log{height:150px;overflow:auto;font-size:13px}#log div{margin:2px 0}#log b{color:var(--gold2)}
+#chat form{display:flex;gap:6px;margin-top:6px}#chat input{flex:1;min-width:0;background:#101614;color:var(--cream);border:1px solid #173C30;border-radius:4px;padding:6px 10px;font:inherit}
+#actions{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:5;flex-wrap:wrap;justify-content:center}
+#msg{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:6;color:var(--gold2);text-align:center;max-width:90%}
+#load{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#080B0A;color:var(--gold2);text-align:center;padding:20px}#load[hidden]{display:none}
+#net{width:9px;height:9px;border-radius:50%;background:#39765D;display:inline-block;margin-inline-end:6px}#net.on{background:var(--gold2);box-shadow:0 0 8px var(--gold)}
+@media(max-width:760px){#players{width:150px;top:58px}.pl small{display:none}#chat{width:calc(100% - 28px);inset-inline-start:14px;bottom:66px}#log{height:90px}#hud h1{display:none}}
+
+/* MAFIA ACADEMY room redesign: responsive, readable and touch-friendly */
+:root{color-scheme:dark;--panel:rgba(16,22,20,.88);--muted:#A8B1AA;--good:#71d69b;--danger:#e17b70}
+body{background:#080B0A}
+.glass{border:1px solid rgba(112,165,138,.32);border-radius:14px;background:linear-gradient(145deg,rgba(21,30,26,.94),rgba(8,11,10,.94));box-shadow:0 16px 48px #0009,inset 0 1px #fff1;backdrop-filter:blur(14px)}
+#hud{min-height:62px;padding:10px clamp(10px,2vw,24px);gap:9px;flex-wrap:wrap;background:linear-gradient(180deg,#080B0Af5,#080B0Ab8 72%,transparent)}
+#hud h1{font-size:clamp(13px,1.3vw,18px);letter-spacing:2px;white-space:nowrap}
+#hud button{border-radius:10px;padding:8px 13px} .chip{border-radius:999px;padding:5px 11px}
+#players{top:76px;inset-inline-start:clamp(10px,1.5vw,22px);width:clamp(190px,19vw,260px);padding:13px;max-height:calc(100dvh - 180px)}
+#players h3,#chat h3{font-size:11px;letter-spacing:1.6px;color:#E8E4D8}
+.pl{border-radius:10px;border:1px solid transparent;background:#ffffff06;padding:7px 9px;gap:10px;min-height:48px}
+.pl:hover:not(:disabled){background:#70A58A14;border-color:#70A58A55}.pl img{width:34px;height:34px}
+#chat{bottom:18px;inset-inline-end:clamp(10px,1.5vw,22px);width:clamp(270px,25vw,360px);padding:13px}
+#log{height:clamp(105px,19vh,190px);padding:5px 2px;scrollbar-width:thin;scrollbar-color:#39765D transparent}
+#chat input{border-radius:10px;min-height:42px;padding:8px 12px}#chat button{border-radius:10px;min-width:76px}
+#actions{bottom:18px;left:50%;max-width:min(44vw,620px);padding:9px 12px;border:1px solid #70A58A35;border-radius:16px;background:#080B0Ab8;backdrop-filter:blur(12px)}
+#actions button{border-radius:10px;min-height:42px;padding:8px 17px;font-weight:700}
+button.pri{background:linear-gradient(135deg,#E8E4D8,#70A58A);color:#101614;box-shadow:0 5px 18px #70A58A28}
+#msg{bottom:90px;padding:7px 14px;border:1px solid #70A58A44;border-radius:10px;background:#080B0Ad9;backdrop-filter:blur(8px)}
+#fullscreen{margin-inline-start:6px;border-radius:10px;padding:7px 11px;font-size:12px}#voiceDock{position:fixed;z-index:7;inset-inline-start:clamp(10px,1.5vw,22px);bottom:18px;width:clamp(220px,22vw,310px);max-height:38vh;overflow:auto;scrollbar-width:thin}
+#voice{padding:13px;border:1px solid #39765D;border-radius:14px;background:linear-gradient(145deg,#101614eF,#080B0Af2);box-shadow:0 12px 35px #0009;backdrop-filter:blur(14px)}
+#voice .vtitle{display:flex;align-items:center;justify-content:space-between;color:#E8E4D8;font-weight:900;margin-bottom:8px}
+#voice #vbtns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#voice button{border-radius:9px;padding:7px 10px;font-size:12px}
+#voice #vlist>div{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 7px;margin-top:5px;border-radius:8px;background:#ffffff08;font-size:12px}
+#voice #verr{font-size:11px;line-height:1.7;color:#E8E4D8}
+@media(max-width:760px){
+ html,body{height:100%;min-height:100%;overflow:hidden}
+ #hud{padding:8px 9px;gap:6px;min-height:unset;justify-content:flex-start}
+ #hud h1{display:block;font-size:11px;letter-spacing:1px;order:0}
+ #hud .sp{display:none}#hud .chip{font-size:10px;padding:4px 8px}
+ #hud #fullscreen{font-size:10px;padding:6px 8px} #hud #leave{font-size:11px;padding:6px 9px;margin-inline-start:auto;order:8}
+ #stage{inset:98px 0 0;height:calc(100dvh - 98px)}
+ #players{top:106px;inset-inline-start:8px;width:min(42vw,175px);max-height:27dvh;padding:7px;border-radius:11px}
+ #players h3{font-size:9px;margin-bottom:4px}.pl{min-height:38px;padding:4px 5px;gap:6px;font-size:11px}.pl img{width:26px;height:26px}.pl small{display:none}
+ #chat{inset-inline:8px;bottom:8px;width:auto;padding:8px;border-radius:12px}
+ #chat h3{margin-bottom:2px}#log{height:clamp(52px,10dvh,90px);font-size:11px}
+ #chat form{gap:5px;margin-top:5px}#chat input{min-height:38px;font-size:13px}#chat button{min-width:62px;padding:5px 9px;font-size:12px}
+ #actions{bottom:clamp(158px,23dvh,205px);left:50%;width:calc(100% - 16px);max-width:none;padding:6px;gap:5px;border-radius:12px}
+ #actions button{flex:1;min-width:0;min-height:38px;padding:6px 8px;font-size:12px}
+ #voiceDock{inset-inline-start:8px;bottom:calc(clamp(158px,23dvh,205px) + 52px);width:min(52vw,260px);max-height:18dvh}
+ #voice{padding:8px;border-radius:11px}#voice #vbtns{gap:4px;margin:5px 0}#voice button{font-size:10px;padding:5px 7px}
+ #voice #vlist>div{font-size:10px;padding:3px 5px;margin-top:3px}
+ #msg{bottom:clamp(205px,29dvh,250px);font-size:12px;max-width:94%;}
+}
+@media(max-width:380px){#hud .chip:nth-of-type(n+3){display:none}#voiceDock{width:48vw}#players{width:40vw}}
+
+/* 3D name tags */
+.labels3d{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tag{position:absolute;top:0;left:0;display:flex;flex-direction:column;align-items:center;padding:2px 10px;border:1px solid #70A58A66;border-radius:9px;background:#080B0Ad9;white-space:nowrap;line-height:1.45;direction:rtl}
+.tag b{font-size:13px;color:#E8E4D8;max-width:150px;overflow:hidden;text-overflow:ellipsis}.tag small{font-size:10px;color:#A8B1AA}
+.tag.me{border-color:#E8E4D8}.tag.v-on small{color:#71d69b}.tag.v-talk{border-color:#71d69b;box-shadow:0 0 14px #71d69b88}.tag.v-talk small{color:#71d69b;font-weight:700}.tag.dead{opacity:.5}
+.labels3d.compact .tag{padding:1px 6px}.labels3d.compact .tag b{font-size:11px;max-width:84px}.labels3d.compact .tag small{font-size:0}.labels3d.compact .tag small::first-letter{font-size:10px}
+#tabs{display:none}#msg:empty{display:none}.pl:disabled{opacity:1}.pl.dead:disabled{opacity:.45}@media(min-width:761px) and (min-height:521px){#players{max-height:calc(100dvh - 330px)}}#view{border-radius:10px;padding:7px 11px;font-size:12px}
+/* phones: the room keeps the upper half; actions, tabs and one panel at a time sit below it, so nothing overlaps */
+@media(max-width:760px) and (orientation:portrait){
+ :root{--hud:92px;--stage:48dvh}
+ #hud{height:var(--hud);overflow:hidden;align-content:center;background:#080B0A}
+ #stage{inset:var(--hud) 0 auto 0;height:var(--stage)}
+ #actions{top:calc(var(--hud) + var(--stage) + 4px);bottom:auto;height:48px;flex-wrap:nowrap;overflow-x:auto;justify-content:safe center}
+ #actions:empty{display:none}#actions button{white-space:nowrap}
+ #tabs{display:flex;position:fixed;top:calc(var(--hud) + var(--stage) + 56px);inset-inline:8px;gap:6px;z-index:6}
+ #tabs button{flex:1;padding:4px;min-height:36px}#tabs button[aria-selected=true]{background:#70A58A2e;border-color:#70A58A}
+ #players,#chat,#voiceDock{position:fixed;top:calc(var(--hud) + var(--stage) + 98px);bottom:6px;inset-inline:8px;width:auto;max-height:none;height:auto;display:none}
+ #chat{flex-direction:column}#chat h3{display:none}#log{flex:1;min-height:0;height:auto}
+ body[data-tab=players] #players{display:block}body[data-tab=chat] #chat{display:flex}body[data-tab=voice] #voiceDock{display:block;overflow:auto}
+ #voice{margin:0!important;min-height:100%}
+ #msg{top:calc(var(--hud) + 6px);bottom:auto;width:max-content}
+}
+/* phones held sideways: room on one side, panels in a column on the other */
+@media(max-height:520px) and (orientation:landscape){
+ #hud{min-height:44px;padding:4px 8px;flex-wrap:nowrap;overflow-x:auto}#hud h1{display:none}
+ #stage{inset:44px 260px 0 0}
+ #tabs{display:flex;position:fixed;top:48px;right:6px;width:248px;gap:4px;z-index:6}#tabs button{flex:1;padding:3px;font-size:12px}
+ #players,#chat,#voiceDock{position:fixed;top:86px;bottom:56px;right:6px;left:auto;width:248px;max-height:none;height:auto;display:none;inset-inline:auto 6px}
+ #players,#chat,#voiceDock{left:auto;right:6px}
+ body[data-tab=players] #players{display:block}body[data-tab=chat] #chat{display:flex;flex-direction:column}body[data-tab=voice] #voiceDock{display:block}
+ #chat h3{display:none}#log{flex:1;min-height:0;height:auto}#voice{margin:0!important}
+ #actions{left:auto;right:6px;transform:none;width:248px;max-width:none;bottom:6px;padding:4px;flex-wrap:nowrap;overflow-x:auto}#actions:empty{display:none}#actions button{white-space:nowrap;padding:4px 8px}
+ #msg{bottom:8px;left:35%}
+}
+</style>
+<style id="mafia-mobile-layout-fix">
+/* Mobile room layout: keep the 3D room, actions, tabs and one panel in separate rows. */
+@media (max-width:760px) and (orientation:portrait) {
+  html,body { height:100%; min-height:100%; overflow:hidden; }
+  #hud { height:auto; min-height:68px; max-height:84px; padding:7px 9px;
+         display:flex; flex-wrap:wrap; align-content:center; gap:5px; overflow:hidden; }
+  #hud h1 { font-size:11px; letter-spacing:1px; }
+  #hud .chip { font-size:10px; padding:3px 7px; }
+  #hud #leave { margin-inline-start:auto; }
+  #stage { inset:78px 0 auto 0 !important; height:37dvh !important; }
+  #actions { position:fixed; top:calc(78px + 37dvh + 5px); bottom:auto;
+             left:8px; right:8px; transform:none; width:auto; max-width:none;
+             height:46px; padding:4px; display:flex; gap:6px; flex-wrap:nowrap;
+             overflow:hidden; z-index:8; }
+  #actions button { flex:1 1 0; min-width:0; min-height:36px; padding:5px 6px;
+                    font-size:12px; white-space:nowrap; }
+  #tabs { display:flex !important; position:fixed; top:calc(78px + 37dvh + 56px);
+          left:8px; right:8px; inset-inline:8px; height:38px; gap:5px; z-index:9; }
+  #tabs button { flex:1; min-width:0; min-height:34px; padding:3px 5px; font-size:12px; }
+  #players,#chat,#voiceDock { position:fixed !important;
+       top:calc(78px + 37dvh + 100px) !important; bottom:7px !important;
+       left:8px !important; right:8px !important; inset-inline:8px !important;
+       width:auto !important; height:auto !important; max-height:none !important;
+       display:none; overflow:auto; z-index:7; }
+  body[data-tab="players"] #players { display:block !important; }
+  body[data-tab="chat"] #chat { display:flex !important; flex-direction:column; }
+  body[data-tab="voice"] #voiceDock { display:block !important; }
+  #chat { min-height:0; }
+  #chat h3 { display:none !important; }
+  #log { flex:1; min-height:50px; height:auto !important; overflow:auto; }
+  #chat form { flex:0 0 auto; display:flex; gap:6px; }
+  #chat form input { min-width:0; flex:1; }
+  #voiceDock { padding:0; }
+  #voice { width:100%; min-height:0 !important; margin:0 !important;
+           padding:12px; border-radius:13px; }
+  #voice .vtitle { font-size:14px; }
+  #voice #vbtns { display:flex; flex-wrap:wrap; gap:7px; }
+  #voice button { min-height:38px; font-size:12px; padding:7px 10px; }
+  #voice label { display:flex; align-items:center; gap:5px; font-size:12px; }
+  #voice #vlist>div { font-size:12px; padding:7px; }
+  #msg { top:84px !important; bottom:auto !important; max-width:90vw; }
+}
+@media (max-width:380px) and (orientation:portrait) {
+  #hud h1 { display:none; }
+  #stage { height:34dvh !important; }
+  #actions { top:calc(78px + 34dvh + 5px); }
+  #tabs { top:calc(78px + 34dvh + 56px); }
+  #players,#chat,#voiceDock { top:calc(78px + 34dvh + 100px) !important; }
+}
+@media (max-height:520px) and (orientation:landscape) and (max-width:900px) {
+  #hud { min-height:44px; max-height:48px; padding:3px 7px; }
+  #stage { inset:48px 0 0 0 !important; height:auto !important; }
+  #actions { left:8px; right:8px; bottom:6px; top:auto; width:auto; max-width:none; }
+  #tabs { display:flex !important; position:fixed; top:52px; right:8px; left:auto;
+          width:220px; height:36px; gap:4px; }
+  #players,#chat,#voiceDock { top:94px !important; bottom:58px !important;
+      left:auto !important; right:8px !important; width:220px !important;
+      height:auto !important; }
+  body[data-tab="players"] #players { display:block !important; }
+  body[data-tab="chat"] #chat { display:flex !important; flex-direction:column; }
+  body[data-tab="voice"] #voiceDock { display:block !important; }
+}
+</style>
+
+</head><body data-tab="chat">
+<div id="stage"></div><aside id="voiceDock" aria-label="کنترل گفت‌وگوی صوتی"></aside>
+<nav id="tabs" aria-label="پنل‌های بازی"><button type="button" data-t="players">بازیکنان</button><button type="button" data-t="chat" aria-selected="true">چت</button><button type="button" data-t="voice">ویس</button></nav>
+<div id="load">در حال ورود به اتاق…</div>
+<header id="hud"><button id="leave">◀ خروج از بازی</button><h1>MAFIA ACADEMY</h1><span class="chip" id="room">—</span><span class="chip"><i id="net"></i><span id="cnt">0</span> بازیکن</span><span class="chip" id="phase">—</span><span class="chip" id="timer" hidden></span><span class="sp"></span><span class="chip" id="role" hidden></span><button id="view" type="button">دید اول‌شخص</button><button id="fullscreen" type="button" aria-label="تمام‌صفحه">⛶ تمام‌صفحه</button></header>
+<aside id="players" class="glass"><h3>PLAYERS</h3><div id="plist"></div></aside>
+<aside id="chat" class="glass"><h3>CHAT</h3><div id="log"></div><form id="cf"><input id="say" maxlength="200" placeholder="پیام…" autocomplete="off"><button class="pri">ارسال</button></form></aside>
+<div id="msg" role="status"></div><div id="actions"></div>
+<script src="config.js"></script>
+<script type="module">
+import {modelForSeat} from './characters.js';
+const $=id=>document.getElementById(id);
+$('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch{$('fullscreen').textContent='تمام‌صفحه پشتیبانی نمی‌شود';}});
+document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'خروج از تمام‌صفحه':'⛶ تمام‌صفحه';});
+const FA={mafia:'مافیا',doctor:'دکتر',detective:'کارآگاه',citizen:'شهروند',night:'شب',day:'روز: بحث کنید',vote:'رأی‌گیری',ended:'پایان'};
+const el=(t,text,p={})=>Object.assign(document.createElement(t),{textContent:text,...p});
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v);}catch{return '';}};
+const PROFILES=['vito','michael','sonny','fredo','kay','connie'];
+const token=ls('t'),code=(new URLSearchParams(location.search).get('room')||ls('c')||'').toUpperCase();
+let dead=false,scene=null,ME='',R=null,last='',ws=null,retry=0;const peers=new Map();
+const msg=t=>{$('msg').textContent=t||'';};
+const toDash=clear=>{dead=true;if(clear)ls('c','');location.replace('index.html#home');};
+async function api(a,o={}){
+  try{const r=await fetch((window.API_URL||'')+'api.php',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify({a,token,code,...o})});
+    const d=await r.json();
+    if(r.status===401){dead=true;ls('t','');ls('c','');location.replace('index.html');return null;}   // expired/invalid session -> guest homepage
+    if(!r.ok){msg(d.error||'خطا');return null;}return d;
+  }catch{msg('ارتباط با سرور برقرار نیست');return null;}
+}
+const profileOf=n=>{const m=R&&R.members.find(x=>x.name===n);return (m&&m.profile)||(peers.get(n)||{}).profile||'';};
+// Who sits where: names come from the PHP room, seats/mic state from the realtime server.
+function syncScene(){
+  $('cnt').textContent=R?R.members.length:peers.size;
+  if(!R)return;
+  const live=!!ws&&ws.readyState===1&&peers.size>0,inGame=!!R.game;
+  // in the lobby a disconnected player frees the chair at once; during a game they keep it, marked offline
+  const here=R.members.filter(m=>!live||inGame||peers.has(m.name));
+  const used=new Set(here.map(m=>(peers.get(m.name)||{}).sit).filter(s=>s>=0));
+  let free=0;
+  const list=here.map(m=>{
+    const p=peers.get(m.name);let sit=p?p.sit:-1;
+    if(!(sit>=0)){while(used.has(free))free++;sit=free;used.add(free);}
+    const v=p&&p.voice,on=v&&v.on&&!v.muted;
+    const gp=R.game&&R.game.players.find(x=>x.id===m.name);
+    return {name:m.name,sit,voice:on?(p.speaking?'talk':'on'):'off',dead:!!gp&&!gp.alive,offline:live&&!p};
+  });
+  if(scene)scene.setSeats(list,ME);
+  window.__seats=list;   // read-only snapshot for debugging/tests
+}
+let leftNow=0;
+function render(r,left){leftNow=left;
+  R=r;window.dispatchEvent(new CustomEvent('mn-room',{detail:{room:r}}));const g=r.game;
+  $('room').textContent='اتاق '+r.code+(r.public?' · عمومی':' · خصوصی');
+  $('phase').textContent=g?(FA[g.phase]+' '+g.day):'لابی';
+  $('timer').hidden=!(g&&!g.winner&&left);$('timer').textContent=left+' ثانیه';
+  const rl=$('role');rl.hidden=!g;if(g)rl.textContent=g.winner?(g.winner==='town'?'شهر برد':'مافیا برد'):'نقش تو: '+FA[g.role];
+  const can=g&&g.alive&&(g.phase==='vote'||g.phase==='night'&&g.role!=='citizen');
+  $('plist').replaceChildren(...r.members.map(m=>{const p=g&&g.players.find(x=>x.id===m.name);
+    const b=el('button','',{className:'pl'+(p&&!p.alive?' dead':'')+(g&&g.chosen===m.name?' sel':''),disabled:!can||!p||!p.alive,onclick:()=>act(m.name)});
+    if(PROFILES.indexOf(m.profile)>=0)b.append(el('img','',{src:'assets/profiles/'+m.profile+'.jpg',alt:''}));
+    const t=el('span',m.name+(p&&p.role?' ('+FA[p.role]+')':!g&&m.ready?' ✓':''));const s=(peers.get(m.name)||{}).sit;
+    t.append(el('small',s>=0?'صندلی '+(s+1):'…'));b.append(t);return b;}));
+  const a=[];
+  if(!g){a.push(el('button','آماده‌ام / نیستم',{onclick:()=>tx('ready')}));if(r.host===ME)a.push(el('button','شروع بازی',{className:'pri',onclick:()=>tx('start')}));}
+  if(g&&g.winner&&r.host===ME)a.push(el('button','دور جدید',{onclick:()=>tx('again')}));
+  if(g&&g.phase==='day'&&r.host===ME)a.push(el('button','رفتن به رأی‌گیری',{className:'pri',onclick:()=>tx('next')}));
+  $('actions').replaceChildren(...a);
+  const lg=$('log'),atEnd=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-30;
+  lg.replaceChildren(...r.chat.map(c=>{const d=el('div','');d.append(el('b',c[0]+': '),document.createTextNode(c[1]));return d;}));if(atEnd)lg.scrollTop=lg.scrollHeight;
+  syncScene();
+}
+async function tx(type,o={}){const d=await api(type,o);if(!d)return;msg('');if(!d.room){toDash(true);return;}ME=d.me||ME;const g=d.room.game,left=g?g.left:0;if(g)g.left=0;last=JSON.stringify(d.room);render(d.room,left);}
+const act=t=>tx('act',{target:t});
+async function poll(){
+  if(dead)return;const d=await api('state');
+  if(d){ if(!d.room){toDash(true);return;}   // room no longer exists / I am not a member
+    ME=d.me;ls('c',d.room.code);const g=d.room.game,left=g?g.left:0;if(g)g.left=0;const sig=JSON.stringify(d.room);
+    if(sig!==last||left!==+$('timer').textContent.split(' ')[0]){last=sig;render(d.room,left);}
+    if(!ws)connect();}
+  setTimeout(poll,1500);
+}
+// ---- realtime: seats are assigned by the server; this page only displays them
+const wsUrl=()=>window.RT_URL||((location.protocol==='https:'?'wss://':'ws://')+location.hostname+':8081');
+window.academyNet={send:m=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(m));const p=peers.get(ME);if(p&&m.t==='voice'){p.voice={on:!!m.on,muted:!!m.muted,ptt:!!m.ptt};if(!m.on)p.speaking=false;syncScene();}},ready:()=>!!ws&&ws.readyState===1,name:()=>ME,speaking:(n,on)=>{const p=peers.get(n);if(p&&p.speaking!==!!on){p.speaking=!!on;syncScene();}}};
+const voiceScript=document.createElement('script');voiceScript.src='voice.js';voiceScript.async=false;voiceScript.onload=()=>window.dispatchEvent(new CustomEvent('mn-rt',{detail:{t:'init',peers:[...peers.values()]}}));document.body.append(voiceScript);
+function connect(){
+  if(dead)return;const s=ws=new WebSocket(wsUrl());
+  s.onopen=()=>{retry=0;s.send(JSON.stringify({t:'join',token,code}));};
+  s.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch{return;}
+    window.dispatchEvent(new CustomEvent('mn-rt',{detail:m}));
+    if(m.t==='init'){peers.clear();[m.me,...m.peers].forEach(p=>peers.set(p.name,p));$('net').className='on';s.send(JSON.stringify({t:'auto'}));}
+    else if(m.t==='join')peers.set(m.peer.name,m.peer);
+    else if(m.t==='leave')peers.delete(m.name);
+    else if(m.t==='s'){const p=peers.get(m.name);if(p)Object.assign(p,{sit:m.sit,x:m.x,z:m.z,ry:m.ry});}
+    else if(m.t==='v'){const p=peers.get(m.name);if(p){p.voice={on:m.on,muted:m.muted,ptt:m.ptt};if(!m.on||m.muted)p.speaking=false;}syncScene();return;}
+    else if(m.t==='spk'){const p=peers.get(m.name);if(p)p.speaking=!!m.on;syncScene();return;}
+    else if(m.t==='sig'||m.t==='vok'||m.t==='p')return;
+    else if(m.t==='err'&&m.error==='full')msg('همه‌ی صندلی‌ها پر است.');
+    syncScene();if(R)render(R,leftNow);};
+  s.onclose=e=>{if(ws===s)ws=null;$('net').className='';peers.clear();syncScene();if(dead)return;
+    if(e.code===4000){dead=true;msg('این حساب در پنجره‌ی دیگری وارد اتاق شد.');return;}
+    if(e.code===4003){toDash(true);return;}
+    if(e.code===4001){msg('تأیید هویت بلادرنگ ناموفق بود.');return;}
+    setTimeout(()=>{if(!ws)connect();},Math.min(8000,1000*(++retry)));};
+}
+$('view').onclick=()=>{if(!scene)return;const eye=scene.view!=='eye';scene.setView(eye?'eye':'table');$('view').textContent=eye?'دید کل میز':'دید اول‌شخص';};
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.body.dataset.tab=t;for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===t);};
+$('cf').onsubmit=e=>{e.preventDefault();const t=$('say').value.trim();$('say').value='';if(t)tx('chat',{text:t});};
+$('leave').onclick=async()=>{const g=R&&R.game;if(!g||g.winner)await api('leave');toDash(true);};  // mid-game: just return to the dashboard
+addEventListener('pagehide',()=>{dead=true;if(ws)ws.close();if(scene)scene.dispose();});
+if(!token||!code){location.replace(token?'index.html#home':'index.html');}   // guests never reach a room
+else{
+  poll();
+  import('./game3d.js').then(m=>{scene=m.createGame3D($('stage'),{modelForSeat,sideInset:()=>innerWidth>760&&innerHeight>520?$('players').offsetWidth+40:0});syncScene();$('load').hidden=true;})
+   .catch(err=>{console.error(err);$('load').hidden=true;msg('موتور سه‌بعدی بارگذاری نشد (اینترنت/three.js). بازی بدون صحنه‌ی سه‌بعدی قابل استفاده است.');});
+}
+</script></body></html>
+<style>@media(min-width:900px){#players{margin-top:46px}}</style>
