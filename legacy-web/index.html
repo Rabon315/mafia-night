@@ -1,0 +1,403 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07130f"><title>MAFIA ACADEMY — بازی مافیای آنلاین</title>
+<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="classic.css"></head><body class="dash"><main>
+<nav id="topbar" aria-label="منوی اصلی"><a class="wordmark" onclick="goHome()"><img src="assets/logo-mark.png" alt="">MAFIA<br>ACADEMY</a>
+<div class="d-links"><a class="on" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>خانه</a><a onclick="goTo('guide')"><svg viewBox="0 0 24 24"><path d="M3 5h7a2 2 0 012 2v13a2 2 0 00-2-2H3zM21 5h-7a2 2 0 00-2 2v13a2 2 0 012-2h7z"/></svg>راهنمای بازی</a><a onclick="goTo('lobby')"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0zM5 5H3v2a3 3 0 003 3M19 5h2v2a3 3 0 01-3 3M12 14v4M8 20h8"/></svg>رتبه‌بندی</a><a onclick="openAbout()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>درباره ما</a></div>
+<div id="dProfile"></div></nav>
+<section id="aboutPage" hidden>
+<div class="top"><span class="wordmark">MAFIA ACADEMY</span><button class="btn sm" onclick="closeAbout()">بازگشت</button></div>
+<h2>اینجا اعتماد، بزرگ‌ترین ریسک است.</h2>
+<p>MAFIA ACADEMY جایی است که دوستی، استراتژی و رازهای پنهان به هم می‌رسند. دور یک میز جمع می‌شوید، نقش‌ها مخفی می‌مانند و هر تصمیم می‌تواند مسیر بازی را عوض کند.</p>
+<img class="poster" src="assets/hero-poster-m.jpg" alt="خانواده‌ی مافیا دور رئیس">
+<p>۲ تا ۱۱ بازیکن، اتاق سه‌بعدی، گفت‌وگوی صوتی و متنی. به همه اعتماد نکن؛ حتی به اولین حدست.</p>
+<button class="btn pri" onclick="closeAbout();enter()">ورود به بازی</button>
+</section>
+<section id="hero"><div class="h-art" aria-hidden="true"></div>
+<div class="h-copy">
+<h1 class="h-title">شهر که بخوابد،<br>دروغ‌ها بیدار می‌شوند.</h1>
+<p class="h-sub">مافیای آنلاین دور یک میز سه‌بعدی. دوستانت را صدا کن، کارتت را ببین و کاری کن کسی نفهمد.</p>
+<div class="h-btns"><button class="btn pri lg" onclick="startGame()"><i class="chipmark"></i>نشستن سر میز</button><button class="btn" onclick="heroPop('create')">ساخت اتاق</button><button class="btn" onclick="heroPop('join')">ورود با کد</button></div>
+<div id="heroPop" class="h-pop" hidden>
+ <div id="popCreate" hidden><button id="createPublic" class="btn sm pri" onclick="tx('create',{public:true})">اتاق عمومی</button><button id="createPrivate" class="btn sm" onclick="tx('create',{public:false})">اتاق خصوصی</button></div>
+ <div id="popJoin" hidden><input id="code" placeholder="کد اتاق" maxlength="6" autocomplete="off" dir="ltr" aria-label="کد اتاق"><button id="joinBtn" class="btn sm pri" onclick="tx('join',{code:code.value})">پیوستن</button></div>
+</div></div>
+<div><div class="fan" id="fan"></div><p class="fan-hint">روی کارت‌ها بزن تا برگردند.</p></div>
+</section>
+<div id="msg" role="status"></div>
+<section id="lobby" class="dx" hidden><h2 id="me" hidden></h2>
+<aside class="dx-side">
+<a class="wordmark" href="#home" aria-label="MAFIA ACADEMY"><img src="assets/logo-mark.png" alt=""><span>MAFIA<br>ACADEMY</span></a>
+<nav class="dx-nav" aria-label="بخش‌های داشبورد">
+<a href="#home" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg><span class="t">خانه</span></a>
+<a href="#profile" data-v="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4-6 8-6s7 1.500 8 6"/></svg><span class="t">پروفایل</span></a>
+<a href="#notifications" data-v="notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg><span class="t">اعلان‌ها</span><span class="dx-badge" id="navBadge" hidden>0</span></a>
+<a href="#friends" data-v="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.7-3.600 3.200-5 6.500-5s5.800 1.400 6.500 5M16 4.700a3.500 3.500 0 010 6.600M18 15.300c2 .6 3.200 2 3.500 4.700"/></svg><span class="t">دوستان</span></a>
+<a href="#rooms" data-v="rooms"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="10" rx="8" ry="4"/><path d="M4 10v3c0 2.200 3.600 4 8 4s8-1.800 8-4v-3M12 17v4M8 21h8"/></svg><span class="t t-long">اتاق‌های بازی</span><span class="t t-short">اتاق‌ها</span></a>
+<a href="#board" data-v="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM5 5H3v2a3 3 0 003 3M19 5h2v2a3 3 0 01-3 3M12 14v4M8 20h8"/></svg><span class="t">رتبه‌بندی</span></a>
+<a href="#settings" data-v="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="t">تنظیمات</span></a>
+</nav>
+<div class="dx-me" id="dxMe"></div>
+<p class="dx-credit"><b dir="ltr">ساخته شده توسط Rabon &amp; Amir</b></p>
+</aside>
+<div class="dx-main">
+<header class="dx-top"><div><h1 id="dxTitle">خانه</h1><p id="dxSub"></p></div>
+<a href="#notifications" class="dx-bell" id="dxBell" aria-label="اعلان‌ها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg><span class="dx-badge" id="bellBadge" hidden>0</span></a></header>
+
+<section id="v-home" class="dx-view">
+<div class="dx-hero"><div>
+<h2 class="dx-welcome">خوش آمدی، <bdi id="dxWelcome"></bdi></h2>
+<p>یک صندلی برایت خالی است. بنشین، یا میز خودت را بچین.</p>
+<div class="dx-actions"><button type="button" class="btn pri lg" onclick="startGame()"><i class="chipmark"></i>نشستن سر میز</button><a class="btn lg" href="#rooms">اتاق‌ها</a></div>
+<p class="dx-online"><i aria-hidden="true"></i><b id="onlineN">0</b>&nbsp;بازیکن در اتاق‌های عمومی</p>
+</div><div class="deal" id="deal"></div></div>
+<div class="dx-grid">
+<article class="dx-card"><h2>خلاصه‌ی بازیکن</h2>
+<div class="dx-sum"><a href="#profile" class="dx-sum-pic" id="sumPic" aria-label="رفتن به پروفایل"></a><div><b class="dx-sum-name"><bdi id="sumName"></bdi></b><span class="dx-lvl" id="sumLv"></span></div></div>
+<div class="dx-bar"><i id="sumBar"></i></div><p class="dx-muted" id="sumNext"></p>
+<dl class="dx-stats"><div><dt>امتیاز</dt><dd id="sumXp">—</dd></div><div><dt>برد</dt><dd id="sumWins">—</dd></div><div><dt>رتبه</dt><dd id="sumRank">—</dd></div></dl></article>
+<article class="dx-card"><div class="dx-card-h"><h2>اتاق‌های برگزیده</h2><a class="dx-link" href="#rooms">همه‌ی اتاق‌ها</a></div><ul class="dx-rooms" id="featRooms"></ul></article>
+</div>
+<article class="dx-card mt"><h2>فعالیت‌های اخیر</h2><ul class="dx-act" id="actList"></ul></article>
+</section>
+
+<section id="v-profile" class="dx-view" hidden>
+<div class="dx-prof">
+<article class="dx-card dx-id"><div class="dx-portrait" id="pfPic"></div><p class="dx-pend" id="pfPend" hidden>پیش‌نمایش؛ هنوز ذخیره نشده است</p>
+<h2 class="dx-pname"><bdi id="pfName"></bdi></h2><span class="dx-lvl" id="pfLv"></span>
+<div class="dx-bar"><i id="pfBar"></i></div><p class="dx-muted" id="pfNext"></p>
+<dl class="dx-stats"><div><dt>امتیاز</dt><dd id="pfXp">—</dd></div><div><dt>برد</dt><dd id="pfWins">—</dd></div><div><dt>رتبه</dt><dd id="pfRank">—</dd></div></dl>
+<p class="dx-muted">تعداد بازی‌ها و باخت‌ها هنوز ثبت نمی‌شود.</p>
+<a class="dx-link" href="#settings">تغییر نام کاربری در تنظیمات</a></article>
+<div class="dx-col">
+<article class="dx-card"><h2>تصویر پروفایل</h2><p class="dx-muted">یک شخصیت را انتخاب کن و ذخیره‌اش کن. نام کاربری‌ات با این کار تغییر نمی‌کند.</p>
+<div class="dx-picks" id="pfPicks" role="radiogroup" aria-label="تصویر پروفایل"></div>
+<div class="dx-row"><button type="button" class="btn pri" id="pfSave" onclick="savePicture()" disabled>ذخیره تصویر</button><button type="button" class="btn" id="pfCancel" onclick="cancelPicture()" disabled>لغو</button></div>
+<div class="dx-photo" id="pfPhoto"></div></article>
+<article class="dx-card"><h2>ظاهر شخصیت</h2><p class="dx-muted">این ظاهر در اتاق سه‌بعدی نشان داده می‌شود.</p><div id="pfAvatar"></div></article>
+</div></div>
+</section>
+
+<section id="v-notifications" class="dx-view" hidden>
+<article class="dx-card"><div class="dx-card-h"><h2>اعلان‌ها</h2><button type="button" class="btn sm" id="noteAll" onclick="markAllRead()">همه را خوانده‌شده کن</button></div>
+<ul class="dx-notes" id="noteList"></ul></article>
+</section>
+
+<section id="v-friends" class="dx-view" hidden><div id="fr-root"></div>
+</section>
+
+<section id="v-rooms" class="dx-view" hidden>
+<article class="dx-card dx-tools"><div class="dx-tool"><h2>ساخت اتاق</h2><div class="dx-row"><button type="button" class="btn pri" onclick="createRoom(true)">اتاق عمومی</button><button type="button" class="btn" onclick="createRoom(false)">اتاق خصوصی</button></div></div>
+<form class="dx-tool" onsubmit="joinByCode();return false"><h2>پیوستن با کد</h2><div class="dx-row"><input id="rmCode" placeholder="کد اتاق" maxlength="6" autocomplete="off" dir="ltr" aria-label="کد اتاق"><button type="submit" class="btn pri">پیوستن</button></div></form></article>
+<article class="dx-card mt"><div class="dx-card-h"><h2>اتاق‌های عمومی فعال <small class="dx-muted" id="rmCount"></small></h2><button type="button" class="btn sm" onclick="refreshRooms(true)">تازه‌سازی</button></div>
+<ul class="dx-rooms" id="rmList"></ul><p class="dx-muted dx-hint">به اتاقی که بازی‌اش شروع شده نمی‌توان پیوست. اتاق‌های خصوصی در این فهرست نیستند.</p></article>
+</section>
+
+<section id="v-board" class="dx-view" hidden>
+<article class="dx-card"><h2>برترین بازیکنان</h2>
+<div class="dx-scroll"><table class="dx-table"><thead><tr><th scope="col">رتبه</th><th scope="col">بازیکن</th><th scope="col" class="c-lv">سطح</th><th scope="col">برد</th><th scope="col">امتیاز</th></tr></thead><tbody id="lbBody"></tbody></table></div></article>
+</section>
+
+<section id="v-settings" class="dx-view" hidden>
+<div class="dx-set">
+<article class="dx-card"><h2>حساب کاربری</h2>
+<p class="dx-muted">نام کاربری فعلی: <b dir="auto" id="stCur"></b></p>
+<form class="dx-field" onsubmit="saveName();return false"><label for="stName">نام کاربری جدید</label><div class="dx-row"><input id="stName" maxlength="16" autocomplete="off" dir="auto"><button type="submit" class="btn pri">ذخیره نام</button></div></form>
+<p class="dx-muted">نام فقط هر ۱۰ روز یک‌بار قابل تغییر است. تصویر پروفایل از <a class="dx-link" href="#profile">بخش پروفایل</a> عوض می‌شود و به نام ربطی ندارد.</p></article>
+<article class="dx-card"><h2>نشست</h2><p class="dx-muted">از این دستگاه خارج می‌شوی؛ اتاق‌ها و آمارت سر جایشان می‌مانند.</p><div class="dx-row"><button type="button" class="btn" onclick="logout()">خروج از حساب</button></div></article>
+<article class="dx-card"><h2>درباره‌ی MAFIA ACADEMY</h2><p class="dx-muted">ساخته‌ی ساخته شده توسط Rabon &amp; Amir.</p><div class="dx-row"><button type="button" class="btn" onclick="openAbout()">درباره ما</button></div></article>
+</div></section>
+</div>
+</section>
+<section id="guide"><h3>یک دور بازی</h3>
+<ol class="round"><li><b>شب</b><p>همه ساکت‌اند. مافیا قربانی را انتخاب می‌کند، دکتر یک نفر را نجات می‌دهد و کارآگاه استعلام می‌گیرد.</p></li>
+<li><b>روز</b><p>شهر می‌فهمد دیشب چه گذشت. بحث کنید، دروغ بگویید، مچ بگیرید.</p></li>
+<li><b>رأی</b><p>انگشت اتهام را نشانه بگیرید. کسی که بیشترین رأی را بگیرد از میز بلند می‌شود.</p></li></ol>
+<p class="rules">۲ تا ۱۱ بازیکن. دکتر و کارآگاه از ۵ نفر به بالا وارد بازی می‌شوند. شهر وقتی می‌برد که مافیایی نماند؛ مافیا وقتی که تعدادش به بقیه برسد.</p></section>
+<section id="room" hidden><h2 id="title"></h2><p id="info"></p><p id="timer"></p><div id="seats"></div><p id="actions"></p><div id="log"></div><input id="say"></section>
+<footer id="dfoot"><a class="wordmark" onclick="goHome()">MAFIA ACADEMY</a><p>دنیایی برای تجربه‌ی استراتژی، اعتماد، راز و رقابت.</p><span class="credit">ساخته شده توسط Rabon &amp; Amir</span></footer>
+</main><script src="config.js"></script><script src="avatar.js"></script><script src="cards.js"></script><script>
+['mafia','detective','doctor','citizen'].forEach(r=>document.getElementById('fan').append(roleCard(r,r!=='mafia')));
+['citizen','mafia'].forEach((r,i)=>document.getElementById('deal').append(roleCard(r,!!i)));
+let name,token,code_='',R,last='';
+const GAME_PAGE=true; /* true: rooms open in game.html. false: old in-dashboard room (kept as fallback) */
+const $=id=>document.getElementById(id);
+const FA={mafia:'مافیا',doctor:'دکتر',detective:'کارآگاه',citizen:'شهروند',night:'شب',day:'روز: بحث کنید',vote:'رأی‌گیری',ended:'پایان'};
+const el=(tag,text,props={})=>Object.assign(document.createElement(tag),{textContent:text,...props});
+let myAvatar={},myProfile='';
+const PROFILE_IDS=['vito','michael','sonny','fredo','kay','connie','gf_don','gf_michael','gf_walk','gf_cigar','gf_chair','gf_rose','gf_boss','gf_crew','gf_cat','gf_heir'];
+const PROFILE_LABELS={vito:'Don Vito',michael:'Michael',sonny:'Sonny',fredo:'Fredo',kay:'Kay',connie:'Connie',gf_don:'دون',gf_michael:'وارث',gf_walk:'غریبه',gf_cigar:'سیگار برگ',gf_chair:'صندلی ریاست',gf_rose:'رز سرخ',gf_boss:'پدرخوانده',gf_crew:'دار و دسته',gf_cat:'گربه',gf_heir:'جانشین'};
+function profileUrl(id){return PROFILE_IDS.indexOf(id)>=0?'assets/profiles/'+id+'.jpg':'';}
+function playerPic(id,photo){return profileUrl(id)||(photo?'': '');}
+function profileNode(id,photo,nameText){const src=profileUrl(id)||(photo?photoUrl(nameText):'');if(src)return el('img','',{src:src,alt:'',className:'seat-photo'});const span=el('span','',{className:'seat-fallback'});span.innerHTML=icon(0);return span;}
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v);}catch{return '';}};
+function toGuest(msg,keep){
+  /* Single place that returns the page to the public (guest) homepage. */
+  const prot=!!(typeof VIEWS!=='undefined'&&VIEWS[(location.hash||'').slice(1)]);
+  token='';code_='';name='';R=null;last='';
+  if(!keep){store('t','');store('c','');}
+  document.body.classList.remove('verifying');
+  $('lobby').hidden=true;$('room').hidden=true;$('aboutPage').hidden=true;
+  $('hero').hidden=false;$('guide').hidden=false;$('msg').hidden=false;
+  if(prot)history.replaceState(null,'',location.pathname+location.search);
+  updateProfile();
+  if(msg||prot)$('msg').textContent=msg||'برای دسترسی به داشبورد باید وارد شوی.';
+  window.__mnRoom={room:null,token:'',name:''};dispatchEvent(new CustomEvent('mn-room',{detail:window.__mnRoom}));
+}
+async function api(a,o={}){
+  try{
+    const r=await fetch((window.API_URL||'')+'api.php',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify({a,token,code:code_,...o})});
+    const d=await r.json();
+    if(r.ok) return d;
+    $('msg').textContent=d.error;
+    if(r.status===401){toGuest('نشست تو معتبر نیست یا منقضی شده؛ دوباره وارد شو.');}
+    else if(a==='state'){code_='';store('c','');home();}
+  }catch{$('msg').textContent=location.protocol==='file:'?'فایل را دابل‌کلیک نکن؛ http://localhost/mafia را باز کن.':'PHP جواب درست نمی‌دهد. Apache روشن است و api.php کنار این صفحه است؟';}
+}
+async function tx(type,o={}){
+  if(!token){location.href='login.html';return;}
+  const d=await api(type,o); if(!d){if(document.body.classList.contains('verifying'))toGuest('',true);return;}
+  $('msg').textContent='';
+  code_=d.room?d.room.code:'';store('c',code_);
+  if(type==='state'&&!code_) return;
+  if(!d.room) return home();
+  const g=d.room.game,left=g?g.left:0;if(g)g.left=0;
+  const sig=JSON.stringify(d.room);
+  if(sig!==last){last=sig;show(d.room);}
+  $('timer').textContent=g&&!g.winner?left+' ثانیه':'';
+}
+async function home(){
+  const d=await api('home'); if(!d){if(document.body.classList.contains('verifying'))toGuest('',true);return;}
+  name=d.name;myAvatar=d.avatar||myAvatar;myProfile=d.profile||'';window.__photo=!!d.photo;window.__pv=Date.now();last='';profileInit();show(null);$('me').textContent='خوش آمدی '+name;
+  renderDash(d);
+}
+function photoUrl(n,v){return (window.API_URL||'')+'api.php?photo='+encodeURIComponent(n)+(v?'&v='+v:'');}
+/* ===== Dashboard sections (sidebar views) ===== */
+const VIEWS={home:['خانه','وضعیت تو و اتاق‌های فعال'],profile:['پروفایل','تصویر، آمار و ظاهر شخصیت'],notifications:['اعلان‌ها','رویدادهای مهم بازی‌هایت'],friends:['دوستان','دعوت دوستان به بازی'],rooms:['اتاق‌های بازی','اتاق‌های عمومی، ساخت اتاق و پیوستن با کد'],board:['رتبه‌بندی','برترین بازیکنان بر اساس امتیاز'],settings:['تنظیمات','حساب کاربری و نشست']};
+let curView='home',DASH={rooms:[],board:[]},ME={xp:null,wins:null,rank:null},pending='';
+const level=()=>ME.xp==null?null:1+Math.floor(ME.xp/200);
+const fmt=t=>{try{return new Date(t).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'});}catch(e){return new Date(t).toLocaleString();}};
+const NOTE_KEY=()=>'mn_notes_'+name,ACT_KEY=()=>'mn_act_'+name;
+function loadList(k){try{const v=JSON.parse(store(k)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
+function saveList(k,v){store(k,JSON.stringify(v.slice(0,50)));}
+function emptyBox(title,text){const d=el('div','',{className:'dx-empty'});d.append(el('b',title),el('p',text));return d;}
+function liEmpty(title,text){const li=el('li','');li.append(emptyBox(title,text));return li;}
+function picEl(){const s=profileUrl(myProfile)||(window.__photo?photoUrl(name,window.__pv):'');if(s)return el('img','',{src:s,alt:''});return el('img','',{src:profileUrl(PROFILE_IDS[[...String(name)].reduce((a,c)=>a+c.charCodeAt(0),0)%PROFILE_IDS.length]),alt:''});}
+function layout(){document.body.classList.toggle('has-shell',!!token&&!$('lobby').hidden);}
+function route(){
+  const h=(location.hash||'').slice(1);curView=VIEWS[h]?h:'home';
+  Object.keys(VIEWS).forEach(k=>{$('v-'+k).hidden=k!==curView;});
+  document.querySelectorAll('.dx-nav a').forEach(a=>{if(a.dataset.v===curView)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  $('dxTitle').textContent=VIEWS[curView][0];$('dxSub').textContent=VIEWS[curView][1];
+  if(curView==='notifications')renderNotes();
+  if(curView==='home')renderActivity();
+  if(curView==='settings'){$('stCur').textContent=name||'';$('stName').value=name||'';}
+}
+addEventListener('hashchange',()=>{if(!token){toGuest();return;}route();window.scrollTo(0,0);if(token&&!R&&(curView==='rooms'||curView==='home'))refreshRooms();});
+setInterval(()=>{if(token&&!R&&!$('lobby').hidden&&!document.hidden&&(curView==='rooms'||curView==='home'))refreshRooms();},8000);
+async function refreshRooms(manual){const d=await api('home');if(d&&!R){renderDash(d);if(manual)$('msg').textContent='فهرست اتاق‌ها به‌روز شد.';}}
+
+/* recent activity + notifications (kept on this device, per player) */
+function pushAct(text){if(!name)return;const l=loadList(ACT_KEY());l.unshift({t:Date.now(),x:text});saveList(ACT_KEY(),l.slice(0,10));renderActivity();}
+function renderActivity(){
+  const box=$('actList');if(!box||!name)return;const l=loadList(ACT_KEY());
+  box.replaceChildren(...(l.length?l.map(a=>{const li=el('li','');li.append(el('time',fmt(a.t)),el('span',a.x));return li;}):[liEmpty('هنوز فعالیتی ثبت نشده','اولین بازی‌ات را شروع کن؛ ورود به اتاق‌ها و نتیجه‌ی بازی‌ها اینجا می‌آید.')]));
+}
+function pushNote(id,title,body){
+  if(!name)return;const l=loadList(NOTE_KEY());if(l.some(n=>n.id===id))return;
+  l.unshift({id,t:Date.now(),title,body,read:false});saveList(NOTE_KEY(),l);renderNoteBadge();if(curView==='notifications')renderNotes();
+}
+function renderNoteBadge(){
+  const n=loadList(NOTE_KEY()).filter(x=>!x.read).length;
+  [$('navBadge'),$('bellBadge')].forEach(b=>{b.hidden=!n;b.textContent=n>99?'99+':String(n);});
+}
+function renderNotes(){
+  const l=loadList(NOTE_KEY()),box=$('noteList');$('noteAll').disabled=!l.some(n=>!n.read);
+  if(!l.length){box.replaceChildren(liEmpty('اعلانی نداری','نتیجه‌ی بازی‌هایت اینجا ثبت می‌شود.'));return;}
+  box.replaceChildren(...l.map(n=>{
+    const li=el('li','',{className:'dx-note'+(n.read?'':' unread')}),b=el('div','',{className:'dx-note-b'});
+    b.append(el('b',n.title),el('p',n.body),el('time',fmt(n.t)));
+    li.append(el('i','',{className:'dx-dot'}),el('span',n.read?'خوانده‌شده':'خوانده‌نشده',{className:'dx-vh'}),b);
+    if(!n.read)li.append(el('button','خوانده شد',{type:'button',className:'btn sm',onclick:()=>markRead(n.id)}));
+    return li;}));
+}
+function markRead(id){const l=loadList(NOTE_KEY());l.forEach(n=>{if(n.id===id)n.read=true;});saveList(NOTE_KEY(),l);renderNotes();renderNoteBadge();}
+function markAllRead(){const l=loadList(NOTE_KEY());l.forEach(n=>{n.read=true;});saveList(NOTE_KEY(),l);renderNotes();renderNoteBadge();}
+function gameEnded(r,g){
+  const won=(g.role==='mafia')===(g.winner==='mafia');
+  pushNote('end:'+r.code+':'+g.day+':'+g.winner,won?'بازی را بردی':'بازی را باختی','در اتاق '+r.code+' '+(g.winner==='town'?'شهر':'مافیا')+' برنده شد. نقش تو '+FA[g.role]+' بود.');
+  pushAct((won?'برد':'باخت')+' در اتاق '+r.code);
+}
+
+/* rooms */
+async function joinRoom(c){await tx('join',{code:c});}
+async function createRoom(pub){await tx('create',{public:!!pub});}
+function joinByCode(){const c=($('rmCode').value||'').trim();if(!c){$('msg').textContent='کد اتاق را وارد کن.';return;}joinRoom(c);}
+function roomRow(r){
+  const n=r.n||0,full=n>=11,li=el('li','',{className:'dx-room'});
+  const t=el('div','',{className:'dx-room-t'});t.append(el('b','اتاق عمومی'),el('small',r.code));
+  const cap=el('div','',{className:'dx-cap'}),pips=el('span','',{className:'pips'});
+  for(let i=0;i<11;i++)pips.append(el('i','',{className:i<n?'on':''}));cap.append(pips,el('span',n+' / 11'));
+  li.append(el('i','♠',{className:'dx-seal'}),t,cap,el('button',full?'پر':'ورود',{type:'button',className:'btn sm pri',disabled:full,onclick:()=>joinRoom(r.code)}));
+  return li;
+}
+
+/* profile */
+function profileInit(){
+  pending='';
+  const picks=$('pfPicks');picks.replaceChildren();
+  PROFILE_IDS.forEach(id=>{const b=el('button','',{type:'button',className:'dx-pick'});b.setAttribute('role','radio');b.dataset.id=id;
+    b.innerHTML='<img src="'+profileUrl(id)+'" alt=""><span>'+PROFILE_LABELS[id]+'</span>';b.onclick=()=>{pending=id===myProfile?'':id;paintProfile();};picks.append(b);});
+  /* optional personal photo (existing "photo" API) */
+  const ph=$('pfPhoto');ph.replaceChildren();
+  const img=el('img','',{alt:''}),file=el('input','',{type:'file',accept:'image/*',hidden:true});
+  const pick=el('button','بارگذاری عکس شخصی',{type:'button',className:'btn sm'}),del=el('button','حذف عکس',{type:'button',className:'btn sm quiet dangerb'});
+  const sync=()=>{img.hidden=del.hidden=!window.__photo;if(window.__photo)img.src=photoUrl(name,window.__pv);};
+  pick.onclick=()=>file.click();
+  file.onchange=async()=>{try{const b=await photoFromFile(file.files[0]);const d=await api('photo',{photo:b});if(d){window.__photo=true;window.__pv=Date.now();sync();paintProfile();renderMe();$('msg').textContent='عکس شخصی ذخیره شد.';}}catch(x){$('msg').textContent=x.message;}file.value='';};
+  del.onclick=async()=>{const d=await api('photo',{photo:''});if(d){window.__photo=false;sync();paintProfile();renderMe();$('msg').textContent='عکس شخصی حذف شد.';}};
+  ph.append(img,pick,del,el('p','اگر یکی از شخصیت‌های بالا انتخاب شده باشد، همان در بازی نمایش داده می‌شود.',{className:'dx-muted'}),file);sync();
+  /* 3D character appearance (existing "avatar" API) */
+  const box=$('pfAvatar');box.replaceChildren();
+  const prev=el('div','',{className:'pprev'}),fields=el('div','');
+  const get=buildAvatarFields(fields,myAvatar,a=>prev.innerHTML=avatarSvg(a));prev.innerHTML=avatarSvg(get());
+  const save=el('button','ذخیره ظاهر شخصیت',{type:'button',className:'btn pri',onclick:async()=>{const d=await api('avatar',{avatar:JSON.stringify(get())});if(d){myAvatar=d.avatar;paintProfile();renderMe();$('msg').textContent='ظاهر شخصیت ذخیره شد.';pushAct('ظاهر شخصیت را ذخیره کردی');}}});
+  const right=el('div','');right.append(fields,el('div','',{style:'margin-top:14px'}));right.lastChild.append(save);
+  const wrap=el('div','',{className:'dx-avatar'});wrap.append(prev,right);box.append(wrap);
+}
+function paintProfile(){
+  const shown=pending||myProfile;
+  $('pfPic').replaceChildren(pending?el('img','',{src:profileUrl(pending),alt:'پیش‌نمایش تصویر انتخاب‌شده'}):picEl());
+  $('pfPend').hidden=!pending;$('pfSave').disabled=!pending;$('pfCancel').disabled=!pending;
+  document.querySelectorAll('.dx-pick').forEach(b=>{b.setAttribute('aria-checked',String(b.dataset.id===shown));b.querySelector('em')&&b.querySelector('em').remove();if(b.dataset.id===myProfile)b.insertAdjacentHTML('afterbegin','<em>فعلی</em>');});
+  $('pfName').textContent=name||'';
+  const lv=level(),xp=ME.xp;
+  $('pfLv').textContent=lv==null?'':'Lv.'+lv;$('pfBar').style.width=xp==null?'0':((xp%200)/200*100)+'%';$('pfNext').textContent=xp==null?'':(200-xp%200)+' امتیاز تا سطح بعد';
+  $('pfXp').textContent=xp==null?'—':xp;$('pfWins').textContent=ME.wins==null?'—':ME.wins;$('pfRank').textContent=ME.rank?'#'+ME.rank:'—';
+}
+function cancelPicture(){pending='';paintProfile();}
+async function savePicture(){
+  if(!pending)return;const b=$('pfSave');b.disabled=true;
+  const d=await api('profile',{profile:pending});
+  if(!d){b.disabled=false;return;}
+  pending='';myProfile=d.profile;window.__photo=false;pushAct('تصویر پروفایل را عوض کردی');
+  await home();$('msg').textContent='تصویر پروفایل ذخیره شد.';
+}
+async function saveName(){
+  const v=$('stName').value.trim();
+  if(!v||v===name){$('msg').textContent='نام جدیدی وارد نکرده‌ای.';return;}
+  const old=name,d=await api('profile_update',{new_name:v});
+  if(!d)return;
+  name=d.name;myProfile=d.profile||myProfile;store('n',name);
+  if(old!==name)['mn_notes_','mn_act_'].forEach(p=>{const x=store(p+old);if(x)store(p+name,x);});
+  pushAct('نام کاربری‌ات را عوض کردی');
+  await home();$('msg').textContent='نام ذخیره شد. تغییر بعدی نام پس از ۱۰ روز ممکن است.';
+}
+function chat(){const text=$('say').value;$('say').value='';tx('chat',{text});}
+async function poll(){if(token&&code_)await tx('state');setTimeout(poll,1500);}
+function av(i){
+  const c=['#c32f4a','#3d7ea6','#B8B8B8','#7a5ca8','#4f8f6b'][i%5];
+  const hat=['<path d="M8 22h48M18 22l4-16q10 6 20 0l4 16" fill="#2b2233" stroke="#2b2233" stroke-width="5"/>','<path d="M15 24q2-18 22-16t14 13l8 4z" fill="#681D25"/>','<path d="M13 40q-4-34 19-34t19 34l-8-18H21z" fill="#5a2a22"/>'][i%3];
+  return '<path d="M8 74q2-30 24-30t24 30z" fill="'+c+'"/><path d="M24 45l8 14 8-14z" fill="#F4F4F4"/><circle cx="32" cy="30" r="16" fill="#F4F4F4"/><path d="M17 26h30v8q-8 5-15-1-7 6-15 1z" fill="#171026"/><circle cx="25" cy="30" r="2" fill="#fff"/><circle cx="39" cy="30" r="2" fill="#fff"/>'+hat;
+}
+const icon=i=>'<svg viewBox="0 0 64 74" aria-hidden="true">'+av(i)+'</svg>';
+function openAbout(){
+  $('hero').hidden=true;$('guide').hidden=true;$('lobby').hidden=true;$('room').hidden=true;$('msg').hidden=true;$('aboutPage').hidden=false;layout();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function closeAbout(){
+  $('aboutPage').hidden=true;$('msg').hidden=false;$('guide').hidden=!!token;
+  if(token){$('lobby').hidden=!!R;}else{$('hero').hidden=false;}layout();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+const FACES=['f3','f4','f1','f2','f5'];
+function renderDash(d){
+  const rooms=d.rooms||[],board=d.board||[];DASH={rooms,board};window.__dashSeen=true;
+  const row=board.find(u=>u.name===name);
+  ME={xp:d.xp!=null?+d.xp:(row?+row.xp:null),wins:d.wins!=null?+d.wins:(row?+row.wins:null),rank:d.rank!=null?+d.rank:(row?board.indexOf(row)+1:null)};
+  /* home */
+  $('dxWelcome').textContent=name||'';$('onlineN').textContent=rooms.reduce((a,r)=>a+(r.n||0),0);
+  const feat=rooms.slice().sort((a,b)=>(b.n||0)-(a.n||0)).slice(0,3);
+  $('featRooms').replaceChildren(...(feat.length?feat.map(roomRow):[liEmpty('اتاق عمومی فعالی نیست','اولین اتاق را بساز و دیگران را دعوت کن.')]));
+  const lv=level(),xp=ME.xp;
+  $('sumPic').replaceChildren(picEl());$('sumName').textContent=name||'';$('sumLv').textContent=lv==null?'':'Lv.'+lv;
+  $('sumBar').style.width=xp==null?'0':((xp%200)/200*100)+'%';$('sumNext').textContent=xp==null?'':(200-xp%200)+' امتیاز تا سطح بعد';
+  $('sumXp').textContent=xp==null?'—':xp;$('sumWins').textContent=ME.wins==null?'—':ME.wins;$('sumRank').textContent=ME.rank?'#'+ME.rank:'—';
+  /* rooms */
+  $('rmCount').textContent=rooms.length?'('+rooms.length+')':'';
+  $('rmList').replaceChildren(...(rooms.length?rooms.map(roomRow):[liEmpty('اتاق عمومی فعالی نیست','یک اتاق عمومی بساز تا دیگران بتوانند بپیوندند.')]));
+  /* leaderboard */
+  $('lbBody').replaceChildren(...(board.length?board.map((u,i)=>{
+    const tr=el('tr','',{className:u.name===name?'me':''}),who=el('div','',{className:'dx-who'});
+    who.append(el('img','',{src:profileUrl(u.profile)||(u.hp?photoUrl(u.name):'assets/'+FACES[i%FACES.length]+'.jpg'),alt:''}),el('span',u.name));
+    const rk=el('td',''),b=el('span',String(i+1),{className:'dx-rk'+(i<3?' r'+(i+1):'')});rk.append(b);
+    const w=el('td','');w.append(who);
+    tr.append(rk,w,el('td','Lv.'+(1+Math.floor(u.xp/200)),{className:'num'}),el('td',String(u.wins!=null?u.wins:0),{className:'num'}),el('td',String(u.xp),{className:'num'}));return tr;}):[(()=>{const tr=el('tr',''),td=el('td','',{colSpan:5});td.append(emptyBox('جدول هنوز خالی است','بعد از اولین بازی‌ها بازیکنان اینجا رتبه می‌گیرند.'));tr.append(td);return tr;})()]));
+  paintProfile();renderMe();renderNoteBadge();renderActivity();
+}
+function renderMe(){
+  const box=$('dxMe');if(!box||!name)return;box.replaceChildren();
+  const a=el('a','',{href:'#profile',className:'dx-me-pic',title:'پروفایل'});a.setAttribute('aria-label','پروفایل');a.append(picEl());
+  const m=el('div','',{className:'dx-me-m'});m.append(el('b',name),el('small',level()==null?'آنلاین':'Lv.'+level()));
+  box.append(a,m,el('button','خروج',{type:'button',className:'btn sm',onclick:logout}));
+}
+function updateProfile(){
+  layout();
+  const box=$('dProfile');if(!box)return;box.replaceChildren();
+  if(!token){box.append(el('button','ورود',{className:'btn sm',onclick:()=>{location.href='login.html';}}),el('button','ثبت‌نام',{className:'btn sm pri',onclick:()=>{location.href='login.html#register';}}));return;}
+  if(name)renderMe();
+}
+function goHome(){closeAbout();if(token)location.hash='#home';window.scrollTo({top:0,behavior:'smooth'});}
+function goTo(id){closeAbout();if(id==='lobby'){if(!token)return enter();location.hash='#board';return;}$(id).scrollIntoView({behavior:'smooth'});}
+function needLogin(){if(token)return false;location.href='login.html';return true;}
+function heroPop(kind){
+  if(needLogin())return;
+  const pop=$('heroPop'),same=!pop.hidden&&!$(kind==='create'?'popCreate':'popJoin').hidden;
+  $('popCreate').hidden=kind!=='create';$('popJoin').hidden=kind!=='join';pop.hidden=same;
+  if(kind==='join'&&!same)$('code').focus();
+}
+async function startGame(){
+  if(needLogin())return;
+  const d=await api('home');if(!d)return;
+  const open=(d.rooms||[]).find(r=>(r.n==null||r.n<11));
+  open?tx('join',{code:open.code}):tx('create',{public:true});
+}
+
+function enter(){if(token)goHome();else location.href='login.html';}
+async function logout(){const t=token;try{await fetch((window.API_URL||'')+'api.php',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify({a:'logout',token:t,code:code_})});}catch(e){}token='';store('t','');store('c','');location.replace(location.pathname+location.search);}
+async function show(r){
+  if(r&&GAME_PAGE){location.replace('game.html?room='+encodeURIComponent(r.code));return;}
+  document.body.classList.remove('verifying');
+  const prevR=R;R=r;if(r&&!prevR&&window.__dashSeen)pushAct('وارد اتاق '+r.code+' شدی');document.body.classList.toggle('dash',!r);$('guide').hidden=!!r||!!token;$('hero').hidden=!!r||!!token;window.__mnRoom={room:r,token,name};dispatchEvent(new CustomEvent('mn-room',{detail:window.__mnRoom}));$('lobby').hidden=!!r;$('room').hidden=!r;layout();
+  if(!r){
+    updateProfile();route();return;
+    }
+  const g=r.game;
+  if(g&&g.winner){try{gameEnded(r,g);}catch(e){}}
+  $('title').textContent='اتاق '+r.code+(r.public?' (عمومی)':' (خصوصی)');
+  $('info').replaceChildren();
+  if(g){
+    $('info').append(el('div','نقش تو: '+FA[g.role],{className:'role'}),el('div',FA[g.phase]+' '+g.day+(g.alive?'':' | تو حذف شده‌ای')));
+    if(g.lastDeath) $('info').append(el('div','آخرین حذف: '+g.lastDeath));
+    for(const c of g.checks) $('info').append(el('div','استعلام '+c.id+': '+(c.mafia?'مافیا':'مافیا نیست')));
+    if(g.winner) $('info').append(el('div',g.winner==='town'?'شهر برد':'مافیا برد',{className:'role'}));
+  } else $('info').textContent=r.members.length+' از ۱۲ بازیکن (حداقل ۵)';
+  const can=g&&g.alive&&(g.phase==='vote'||g.phase==='night'&&g.role!=='citizen');
+  $('seats').replaceChildren(...r.members.map(m=>{const p=g?.players.find(x=>x.id===m.name);
+    const b=el('button',m.name+(p?.role?' ('+FA[p.role]+')':!g&&m.ready?' ✓':''),{disabled:!can||!p.alive,className:(p&&!p.alive?'dead ':'')+(g?.chosen===m.name?'sel':''),onclick:()=>tx('act',{target:m.name})});const pic=profileUrl(m.profile);if(pic)b.insertAdjacentHTML('afterbegin','<img class="seat-photo" src="'+pic+'" alt="">');else b.insertAdjacentHTML('afterbegin',icon(r.members.indexOf(m)));return b;}));
+  const a=[];
+  if(!g){a.push(el('button','آماده‌ام / نیستم',{onclick:()=>tx('ready')}));if(r.host===name)a.push(el('button','شروع بازی',{className:'go',onclick:()=>tx('start')}));}
+  if(g?.winner&&r.host===name) a.push(el('button','دور جدید',{onclick:()=>tx('again')}));
+  if(!g||g.winner) a.push(el('button','خروج',{onclick:()=>tx('leave')}));
+  if(g&&g.phase==='day'&&r.host===name) a.push(el('button','رفتن به رأی‌گیری',{className:'go',onclick:()=>tx('next')}));
+  $('actions').replaceChildren(...a);
+  $('log').replaceChildren(...r.chat.map(c=>{const line=el('div','',{className:'chatline'});const src=profileUrl((r.profiles||{})[c[0]]);if(src)line.append(el('img','',{src:src,alt:''}));line.append(el('span',c[0]+': '+c[1]));return line;}));
+}
+
+(function(){const m=$('msg');let t;new MutationObserver(()=>{clearTimeout(t);if(m.textContent&&document.body.classList.contains('has-shell'))t=setTimeout(()=>{m.textContent='';},6000);}).observe(m,{childList:true,characterData:true,subtree:true});})();
+token=store('t');code_=store('c');
+if(token){document.body.classList.add('verifying');$('hero').hidden=$('guide').hidden=true;code_?tx('state'):home();}else{toGuest();}
+poll();
+</script>
+<script src="friends.js"></script>
+<script src="intro.js"></script><script src="life.js"></script><script src="juice.js"></script></body></html>

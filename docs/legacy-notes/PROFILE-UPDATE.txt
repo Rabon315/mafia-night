@@ -1,0 +1,11 @@
+MAFIA ACADEMY — Profile selection update
+
+Six built-in Godfather-inspired portrait choices are stored in assets/profiles/.
+The selected portrait is saved per user in the users.profile database column.
+The API adds this column automatically for existing MySQL/SQLite installations.
+New registrations can select a portrait; existing users can change it from the
+Profile and Character Appearance panel on the dashboard.
+The selected portrait is returned with room member data and shown in the
+navigation profile, leaderboard, room seats, and chat messages.
+
+Portrait IDs: vito, michael, sonny, fredo, kay, connie.
