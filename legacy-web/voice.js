@@ -5,11 +5,12 @@ const net=()=>window.academyNet;
 if(!$('voiceDock')){console.warn('Voice dock missing; voice UI not mounted');}
 const pcs=new Map(),members=new Map();
 let stream=null,track=null,joined=false,muted=false,ptt=matchMedia('(pointer:fine)').matches,held=false,roomCode='',ctx=null,stopLocal=null;
+let locked='';
 let ice=[{urls:'stun:stun.l.google.com:19302'}];
 const mk=(tag,text,p={})=>Object.assign(document.createElement(tag),{textContent:text,...p});
 
 const box=mk('section','',{id:'voice'});
-box.innerHTML='<div class="vtitle"><b>🎙 گفت‌وگوی صوتی</b><span id="vstat">خاموش</span></div><div id="vbtns"></div><div id="vlist"></div><div id="verr"></div><div id="vaudio" hidden></div>';
+box.innerHTML='<div class="vtitle"><b>گفت‌وگوی صوتی</b><span id="vstat">خاموش</span></div><div id="vbtns"></div><div id="vlist"></div><div id="verr"></div><div id="vaudio" hidden></div>';
 const dock=$('voiceDock')||document.body;dock.append(box);
 const btn=(id,text,fn)=>{const b=mk('button',text,{id});b.onclick=fn;$('vbtns').append(b);return b;};
 const touch=matchMedia('(pointer:coarse)').matches;
@@ -35,7 +36,7 @@ addEventListener('pagehide',()=>stopMedia());
 
 const err=t=>$('verr').textContent=t||'';
 function render(){
-  $('vstat').textContent=!joined?'خاموش':(net()?.ready()?'متصل':'قطع شد؛ در حال اتصال مجدد…');
+  $('vstat').textContent=locked?locked:!joined?'خاموش':(net()?.ready()?'متصل':'قطع شد؛ در حال اتصال مجدد…');
   bJoin.textContent=!joined?(touch?'🎙 روشن‌کردن میکروفون':'ورود به ویس'):touch&&track?(muted?'🎙 روشن‌کردن میکروفون':'🔇 خاموش‌کردن میکروفون'):'خروج از ویس';
   bLeave.hidden=!(joined&&touch&&track);
   bMute.hidden=!joined||!track||touch;bMute.textContent=muted?'روشن‌کردن میکروفون':'قطع میکروفون';
@@ -62,12 +63,12 @@ function watch(s,cb){
 }
 const speaking=(n,on)=>{const m=members.get(n)||{};m.speaking=on;members.set(n,m);net()?.speaking(n,on);render();};
 const sig=(to,data)=>net()?.send({t:'sig',to,data});
-const pushState=()=>net()?.send({t:'voice',on:true,muted:muted||!track,ptt});
+const pushState=()=>net()?.send({t:'voice',on:true,muted:muted||!track||!!locked,ptt});
 
 function apply(){ // the ONLY place that decides whether the microphone sends anything
-  if(track)track.enabled=joined&&!muted&&(!ptt||held);
+  if(track)track.enabled=joined&&!locked&&!muted&&(!ptt||held);
   if(joined)pushState();
-  net()?.send({t:'spk',on:!!(ptt&&held)});
+  net()?.send({t:'spk',on:!!(ptt&&held&&!locked)});
   render();
 }
 async function join(listenOnly){
@@ -168,7 +169,9 @@ addEventListener('mn-rt',async e=>{
   else if(m.t==='leave'){close(m.name);members.delete(m.name);render();}
   else if(m.t==='sig')onSig(m.from,m.data);
 });
-addEventListener('mn-room',e=>{const r=e.detail.room;const c=r?r.code:'';if(roomCode&&c!==roomCode&&joined)leave();roomCode=c;});
+addEventListener('mn-room',e=>{const g=e.detail.room?.game,l=!g||g.winner?'':!g.alive?'تو حذف شده‌ای':g.phase==='night'?'شب است؛ میکروفون‌ها بسته‌اند':'';
+  if(l!==locked){locked=l;apply();}
+  const r=e.detail.room;const c=r?r.code:'';if(roomCode&&c!==roomCode&&joined)leave();roomCode=c;});
 window.voiceDebug={joined:()=>joined,peers:()=>[...pcs.keys()],states:()=>Object.fromEntries([...pcs].map(([n,r])=>[n,r.pc.iceConnectionState])),
   track:()=>track&&{enabled:track.enabled,state:track.readyState},ice:()=>ice,
   async stats(){const o={};for(const [n,r] of pcs){let rx=0,en=0;(await r.pc.getStats()).forEach(s=>{if(s.type==='inbound-rtp'&&s.kind==='audio'){rx=s.bytesReceived;en=s.totalAudioEnergy||0;}});o[n]={bytes:rx,energy:en};}return o;},

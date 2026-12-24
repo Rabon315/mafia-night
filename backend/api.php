@@ -67,11 +67,11 @@ function cleanAvatar($av){
 }
 function view($code,$pub,$r,$me){
   $g=$r['game'];$v=null;$members=[];
-  $av=[];$profiles=[];foreach(q('SELECT name,avatar,profile FROM users')->fetchAll() as $u){$av[$u['name']]=json_decode($u['avatar']??'{}',true)?:[];$profiles[$u['name']]=(string)($u['profile']??'');}
+  $av=[];$profiles=[];$mn=array_map('strval',array_keys($r['members']));if($mn)foreach(q('SELECT name,avatar,profile FROM users WHERE name IN ('.implode(',',array_fill(0,count($mn),'?')).')',$mn)->fetchAll() as $u){$av[$u['name']]=json_decode($u['avatar']??'{}',true)?:[];$profiles[$u['name']]=(string)($u['profile']??'');}
   foreach($r['members'] as $n=>$m)$members[]=['name'=>(string)$n,'ready'=>$m['ready'],'avatar'=>cleanAvatar($av[$n]??[]),'profile'=>$profiles[$n]??''];
   if($g){$s=$g['p'][$me];$players=[];
     foreach($g['p'] as $n=>$p)$players[]=['id'=>(string)$n,'alive'=>$p['alive'],'role'=>$g['winner']||$n==$me||($s['role']=='mafia'&&$p['role']=='mafia')?$p['role']:null];
-    $v=['phase'=>$g['phase'],'day'=>$g['day'],'winner'=>$g['winner'],'lastDeath'=>$g['last'],'role'=>$s['role'],'alive'=>$s['alive'],'chosen'=>$g['act'][$me]??null,'checks'=>$s['role']=='detective'?$g['checks']:[],'players'=>$players,'left'=>max(0,$g['until']-time())];}
+    $v=['phase'=>$g['phase'],'day'=>$g['day'],'winner'=>$g['winner'],'lastDeath'=>$g['last'],'role'=>$s['role'],'alive'=>$s['alive'],'chosen'=>$g['act'][$me]??null,'checks'=>$s['role']=='detective'?$g['checks']:[],'players'=>$players,'left'=>max(0,$g['until']-time()),'voted'=>$g['phase']=='vote'?count($g['act']):0];}
   return ['code'=>$code,'public'=>(bool)$pub,'host'=>$r['host'],'members'=>$members,'profiles'=>$profiles,'game'=>$v,'chat'=>$r['chat']];
 }
 
@@ -164,7 +164,7 @@ try{
       catch(PDOException $e){if(in_array((string)$e->getCode(),['23000','19'],true))fail('این ایمیل قبلاً ثبت شده است؛ با همان حساب وارد شو');throw $e;}
     }
     else{if(!$u||!password_verify($pw,$u['pass'])){usleep(500000);fail('نام یا رمز اشتباه است');}$name=$u['name'];}
-    if($a=='register'){ q('UPDATE users SET avatar=?,profile=? WHERE name=?',[json_encode(cleanAvatar(json_decode($str('avatar'),true))),in_array($str('profile'),['vito','michael','sonny','fredo','kay','connie'],true)?$str('profile'):null,$name]); }
+    if($a=='register'){ q('UPDATE users SET avatar=?,profile=? WHERE name=?',[json_encode(cleanAvatar(json_decode($str('avatar'),true))),in_array($str('profile'),['vito','michael','sonny','fredo','kay','connie','gf_don','gf_michael','gf_walk','gf_cigar','gf_chair','gf_rose','gf_boss','gf_crew','gf_cat','gf_heir'],true)?$str('profile'):null,$name]); }
     $token=bin2hex(random_bytes(24));$th=hash('sha256',$token);
     // Expire inactive sessions after 90 days; each browser/device gets its own token.
     q('DELETE FROM user_sessions WHERE expires_at<?',[time()]);
@@ -211,7 +211,7 @@ try{
       }catch(Throwable $e){$db->rollBack();throw $e;}
     }
     $pr=$str('profile');
-    if($pr!==''&&!in_array($pr,['vito','michael','sonny','fredo','kay','connie'],true))fail('تصویر پروفایل معتبر نیست');
+    if($pr!==''&&!in_array($pr,['vito','michael','sonny','fredo','kay','connie','gf_don','gf_michael','gf_walk','gf_cigar','gf_chair','gf_rose','gf_boss','gf_crew','gf_cat','gf_heir'],true))fail('تصویر پروفایل معتبر نیست');
     if($pr!=='')q('UPDATE users SET profile=?,photo=NULL WHERE name=?',[$pr,$me]);
     $ar=q('SELECT profile,name_changed_at FROM users WHERE name=?',[$me])->fetch();
     out(['ok'=>1,'name'=>$me,'profile'=>(string)($ar['profile']??''),'name_changed_at'=>(int)$ar['name_changed_at']]);
@@ -235,10 +235,12 @@ try{
     foreach(q('SELECT a,b,status FROM friends WHERE a=? OR b=?',[$me,$me])->fetchAll() as $r){$o=$r['a']===$me?$r['b']:$r['a'];$seen[$o]=1;
       $list[]=['name'=>$o,'state'=>$r['status']?'friend':($r['a']===$me?'sent':'request')];}
     $sug=[];foreach(q('SELECT name,xp FROM users ORDER BY xp DESC LIMIT 60')->fetchAll() as $r){if(!isset($seen[$r['name']])&&count($sug)<8)$sug[]=$r['name'];}
-    out(['friends'=>$list,'suggestions'=>$sug]);}
+    $pf=[];$nm=array_merge(array_column($list,'name'),$sug);
+if($nm)foreach(q('SELECT name,profile FROM users WHERE name IN ('.implode(',',array_fill(0,count($nm),'?')).')',$nm)->fetchAll() as $r)$pf[$r['name']]=$r['profile'];
+out(['friends'=>$list,'suggestions'=>$sug,'profiles'=>(object)$pf]);}
   if($a=='avatar'){$old=json_decode((string)q('SELECT avatar FROM users WHERE name=?',[$me])->fetch()['avatar'],true);$in=json_decode($str('avatar'),true);$av=cleanAvatar(is_array($in)?$in:$old);
     $raw=json_decode(file_get_contents('php://input'),true);$mi=$raw['model']??($old['model']??null);if(is_int($mi)&&$mi>=0&&$mi<11)$av['model']=$mi;q('UPDATE users SET avatar=? WHERE name=?',[json_encode($av),$me]);out(['avatar'=>$av]);}
-  if($a=='profile'){$pr=$str('profile');if(!in_array($pr,['vito','michael','sonny','fredo','kay','connie'],true))fail('پروفایل انتخاب‌شده معتبر نیست');q('UPDATE users SET profile=?,photo=NULL WHERE name=?',[$pr,$me]);out(['profile'=>$pr,'photo'=>0]);}
+  if($a=='profile'){$pr=$str('profile');if(!in_array($pr,['vito','michael','sonny','fredo','kay','connie','gf_don','gf_michael','gf_walk','gf_cigar','gf_chair','gf_rose','gf_boss','gf_crew','gf_cat','gf_heir'],true))fail('پروفایل انتخاب‌شده معتبر نیست');q('UPDATE users SET profile=?,photo=NULL WHERE name=?',[$pr,$me]);out(['profile'=>$pr,'photo'=>0]);}
   if($a=='home'){ $ar=q('SELECT avatar,profile, CASE WHEN photo IS NULL THEN 0 ELSE 1 END AS hp FROM users WHERE name=?',[$me])->fetch();
     $st=q('SELECT xp,wins FROM users WHERE name=?',[$me])->fetch();$rk=q('SELECT COUNT(*) AS c FROM users WHERE xp>?',[(int)$st['xp']])->fetch();
     out(['name'=>$me,'xp'=>(int)$st['xp'],'wins'=>(int)$st['wins'],'rank'=>(int)$rk['c']+1,'photo'=>(int)$ar['hp'],'profile'=>(string)($ar['profile']??''),'avatar'=>json_decode($ar['avatar']??'{}',true)?:[],

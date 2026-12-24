@@ -6,19 +6,24 @@ const call=async(a,friend)=>{const r=await fetch((window.API_URL||'')+'api.php',
 async function load(a='friends',name){
   try{draw(await call(a,name));}catch(e){msg.textContent=e.message;}
 }
-const form=el('form','','dx-row'),input=el('input'),add=el('button','➕ افزودن دوست','dx-btn pri'),msg=el('p'),list=el('div');
-input.placeholder='نام کاربری دوستت';input.maxLength=16;input.style.cssText='flex:1;min-width:0;padding:12px;background:#0b0b0b;color:#fff;border:1px solid #333;border-radius:10px';
+const form=el('form','','dx-row'),input=el('input'),add=el('button','افزودن دوست','btn pri'),msg=el('p'),list=el('div');
+input.placeholder='نام کاربری دوستت';input.maxLength=16;input.style.cssText='flex:1;min-width:0';
 form.style.gap='8px';form.append(input,add);form.onsubmit=e=>{e.preventDefault();msg.textContent='';if(input.value.trim())load('friend_add',input.value.trim());};
 root.append(form,msg,list);
+const IDS=['vito','michael','sonny','fredo','kay','connie','gf_don','gf_michael','gf_walk','gf_cigar','gf_chair','gf_rose','gf_boss','gf_crew','gf_cat','gf_heir'];let PF={};
+function pic(name){const src=id=>'assets/profiles/'+id+'.jpg',i=el('img','','fr-pic');i.alt='';
+  const stock=src(IDS[[...name].reduce((a,c)=>a+c.charCodeAt(0),0)%IDS.length]);
+  i.onerror=()=>{i.onerror=null;i.src=stock;};
+  i.src=IDS.includes(PF[name])?src(PF[name]):(window.API_URL||'')+'api.php?photo='+encodeURIComponent(name);return i;}
 function group(title,items,buttons){
-  const card=el('article','','dx-card');card.style.marginTop='12px';card.append(el('h3',title));
-  if(!items.length)card.append(el('p','هنوز موردی نیست.'));
-  for(const name of items){const row=el('div','','dx-row');row.style.cssText='gap:8px;align-items:center;padding:8px 0;border-top:1px solid #222';
-    const n=el('b',name);n.style.flex='1';row.append(n);
-    for(const [t,a,c] of buttons){const b=el('button',t,'dx-btn '+(c||''));b.type='button';b.onclick=()=>load(a,name);row.append(b);}card.append(row);}
+  const card=el('article','','dx-card fr-group');const h=el('h2',title);h.append(el('span',String(items.length),'fr-count'));card.append(h);
+  if(!items.length)card.append(el('p','هنوز موردی نیست.','fr-empty'));
+  const grid=el('div','','fr-grid');card.append(grid);
+  for(const name of items){const row=el('div','','fr-card'),act=el('div','','fr-act');row.append(pic(name),el('b',name),act);
+    for(const [t,a,c] of buttons){const b=el('button',t,'btn sm '+(c||''));b.type='button';b.onclick=()=>load(a,name);act.append(b);}grid.append(row);}
   return card;
 }
-function draw(d){
+function draw(d){PF=d.profiles||{};
   input.value='';const of=s=>d.friends.filter(f=>f.state===s).map(f=>f.name);
   list.replaceChildren(
     group('درخواست‌های دوستی',of('request'),[['قبول','friend_add','pri'],['رد','friend_remove']]),

@@ -23,7 +23,7 @@ def reg(p,n):
 def inroom(p,code=None):
     code=api(p,a='create',token=p.tok,public=False)['room']['code'] if code is None else (api(p,a='join',token=p.tok,code=code),code)[1]
     p.evaluate("c=>{localStorage.setItem('c',c);sessionStorage.setItem('c',c)}",code)
-    p.goto('http://127.0.0.1:8140/game.html');p.wait_for_function('window.voiceDebug&&academyNet.ready()',timeout=40000);return code
+    p.goto('http://127.0.0.1:8140/game.html');p.wait_for_function('window.voiceDebug&&academyNet.ready()',timeout=40000);p.dispatch_event('#tabs [data-t=voice]','click');return code
 def states(p): return p.evaluate('voiceDebug.states()')
 def allconn(p,names,t=20):
     try: p.wait_for_function('n=>{const s=voiceDebug.states();return n.every(x=>["connected","completed"].includes(s[x]))&&Object.keys(s).length==n.length}',arg=names,timeout=t*1000);return True

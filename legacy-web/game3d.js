@@ -44,7 +44,7 @@ export function createGame3D(host,{modelForSeat,sideInset=()=>0}){
     wall:std({map:grain('#171310',4,1,true),roughness:.65}),
     dark:std({color:0x090707,roughness:.8}),
     leather:std({color:0x370f14,roughness:.42}),
-    felt:std({color:0x110e0c,roughness:.75}),
+    felt:std({color:0x17493a,roughness:.92}),
     gold:std({color:0x5e5645,metalness:.85,roughness:.32}),
     velvet:std({color:0x370f14,roughness:.88,side:THREE.DoubleSide}),
     glass:std({color:0xffffff,transparent:true,opacity:.22,roughness:.05,metalness:.3}),
@@ -79,7 +79,7 @@ export function createGame3D(host,{modelForSeat,sideInset=()=>0}){
   function haloTex(){return haloTex.t||(haloTex.t=tex(128,128,g=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(201,181,154,.9)');gr.addColorStop(.3,'rgba(187,155,128,.25)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);}));}
 
   // ---------- lights ----------
-  scene.add(new THREE.HemisphereLight(0x8a8079,0x181110,1.5));
+  const hemi=new THREE.HemisphereLight(0x8a8079,0x181110,1.5);scene.add(hemi);
   { // soft studio reflections so wood, leather, glass and suits catch light
     const env=new THREE.Scene();env.background=new THREE.Color(0x0b0908);
     for(const [x,y,z,w,h,c] of [[0,5,0,5,5,0xfff1e0],[-6,2,2,2,4,0x8a6a55],[6,2,-2,2,4,0x56627a],[0,2,-7,6,2,0x4a1a1e]]){
@@ -143,14 +143,29 @@ export function createGame3D(host,{modelForSeat,sideInset=()=>0}){
   // ---------- players ----------
   const seats=new Map(); // server seat index -> entry
   let spots=[],mine=null,dead=false;
+  let game={night:false,targets:[],chosen:null,onPick:null},dark=0;
+  const hemiDay=new THREE.Color(0x8a8079),hemiNight=new THREE.Color(0x3b55a0),lampDay=new THREE.Color(0xffc98a),lampNight=new THREE.Color(0x8fa6ff);
+  function markLabels(){
+    for(const e of seats.values()){
+      const pick=game.targets.includes(e.name),ch=game.chosen===e.name;
+      e.lab.classList.toggle('pick',pick);e.lab.classList.toggle('chosen',ch);
+      e.lab.onclick=pick?()=>game.onPick&&game.onPick(e.name):null;
+      e.aim.visible=ch;
+    }
+  }
+  function setGame(next){game=Object.assign(game,next);markLabels();}
   function makeEntry(sit){
     const g=chair();scene.add(g);
     const glow=add(g,new THREE.RingGeometry(.2,.27,32),new THREE.MeshBasicMaterial({color:0xcbbc9e,transparent:true,opacity:0,depthWrite:false}),0,TABLE_Y+.012,CR-TR+.38,false);glow.rotation.x=-Math.PI/2;
     cyl(g,.055,.045,.13,M.glass,.3,TABLE_Y+.07,CR-TR+.3,16,false);cyl(g,.047,.04,.055,M.liquor,.3,TABLE_Y+.035,CR-TR+.3,16,false);
     const zz=CR-TR+.34;box(g,.3,.012,.4,M.leather,-.02,TABLE_Y+.008,zz+.04,0,false);box(g,.22,.006,.3,M.paper,-.02,TABLE_Y+.018,zz+.04,0,false).rotation.y=.12;
     cyl(g,.006,.006,.22,M.gold,.14,TABLE_Y+.024,zz+.04,8,false).rotation.x=Math.PI/2;
+    const aim=add(g,new THREE.TorusGeometry(.34,.022,8,48),new THREE.MeshBasicMaterial({color:0xe0313f}),0,TABLE_Y+.03,CR-TR+.38,false);aim.rotation.x=Math.PI/2;aim.visible=false;
+    const fallen=new THREE.Group();fallen.visible=false;g.add(fallen);
+    box(fallen,.26,.012,.38,M.paper,0,TABLE_Y+.03,CR-TR+.42,0,false).rotation.y=.4;
+    add(fallen,new THREE.SphereGeometry(.05,12,10),M.velvet,.1,TABLE_Y+.07,CR-TR+.36,false);
     const lab=document.createElement('div');lab.className='tag';const nm=document.createElement('b'),st=document.createElement('small');lab.append(nm,st);labels.append(lab);
-    const e={sit,g,glow,lab,nm,st,body:null,a:null,target:0,voice:'off'};
+    const e={sit,g,glow,aim,fallen,lab,nm,st,body:null,a:null,target:0,voice:'off'};
     return e;
   }
   function removeEntry(e){
@@ -168,14 +183,15 @@ export function createGame3D(host,{modelForSeat,sideInset=()=>0}){
       const p=want.get(sit);let e=seats.get(sit);
       if(!e){e=makeEntry(sit);seats.set(sit,e);}
       e.target=k*Math.PI*2/order.length;if(e.a===null)e.a=e.target;
-      const isMe=p.name===me;if(isMe)mine=e;
+      const isMe=p.name===me;e.name=p.name;e.out=!!p.dead;if(isMe)mine=e;
       e.voice=p.voice||'off';
       const id=Number.isInteger(p.model)&&p.model>=0&&p.model<MAX?p.model:sit;
       if(e.id!==id){e.id=id;character(id).then(m=>{if(m&&!dead&&seats.get(sit)===e&&e.id===id){if(e.body)e.g.remove(e.body);e.body=m;e.g.add(m);}});}
       e.nm.textContent=p.name+(isMe?' (تو)':'');
-      e.st.textContent=p.dead?'✝ حذف شده':p.offline?'⚠ قطع اتصال':e.voice==='talk'?'🔊 در حال صحبت':e.voice==='on'?'🎙 میکروفون روشن':'🔇 میکروفون خاموش';
+      e.st.textContent=p.dead?'حذف شده':p.offline?'⚠ قطع اتصال':e.voice==='talk'?'🔊 در حال صحبت':e.voice==='on'?'🎙 میکروفون روشن':'🔇 میکروفون خاموش';
       e.lab.className='tag v-'+e.voice+(isMe?' me':'')+(p.dead?' dead':'');
     });
+    markLabels();
     // nobody (or one player) yet: keep a few empty chairs so the table is never bare
     while(spots.length){const s=spots.pop();scene.remove(s);s.traverse(o=>o.geometry&&o.geometry.dispose());}
     if(order.length<2)for(let k=order.length;k<6;k++){const s=chair(),a=k*Math.PI/3;s.position.set(Math.sin(a)*CR,0,Math.cos(a)*CR);s.rotation.y=a+Math.PI;scene.add(s);spots.push(s);}
@@ -184,21 +200,27 @@ export function createGame3D(host,{modelForSeat,sideInset=()=>0}){
   // ---------- camera ----------
   let view='eye',az=0,elv=0,zoom=1,taz=0,tel=0,tzoom=1,homeAz=null,W=1,Hh=1;
   const pointers=new Map();let pinch=0;
-  const down=e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{el.setPointerCapture(e.pointerId);}catch{}pinch=0;};
-  const move=e=>{const p=pointers.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  let vx=0,vy=0;
+  const turn=(dx,dy)=>{if(view==='eye'){taz=clamp(taz-dx,-1.3,1.3);}else taz-=dx;tel=clamp(tel+dy,-.45,.55);};
+  const down=e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});vx=vy=0;if(e.pointerType!=='mouse')try{el.setPointerCapture(e.pointerId);}catch{}pinch=0;};
+  const move=e=>{const p=pointers.get(e.pointerId);if(!p||e.pointerType==='mouse')return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
     if(pointers.size===2){const [a,b]=[...pointers.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)tzoom=clamp(tzoom*pinch/d,.55,1.35);pinch=d;return;}
-    taz-=dx*.006*(view==='eye'?-.6:1);tel=clamp(tel+dy*.004,-.45,.55);if(view==='eye')taz=clamp(taz,-1.3,1.3);};
+    vx=dx*.0055;vy=dy*.0035;turn(vx,vy);};
   const up=e=>{pointers.delete(e.pointerId);pinch=0;};
+  const hover=e=>{if(e.pointerType!=='mouse'||(e.target!==el&&e.target.closest&&e.target.closest('button,input,select,a,.overlay,#chat,#players')))return;
+    const nx=e.clientX/innerWidth*2-1,ny=e.clientY/innerHeight*2-1;taz=clamp(nx*-1.15,-1.3,1.3);tel=clamp(ny*.34,-.45,.55);};
+  addEventListener('pointermove',hover,{passive:true});
   const wheel=e=>{e.preventDefault();tzoom=clamp(tzoom*(1+Math.sign(e.deltaY)*.08),.55,1.35);};
   const reset=()=>{taz=0;tel=0;tzoom=1;};
   el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   el.addEventListener('wheel',wheel,{passive:false});el.addEventListener('dblclick',reset);
   function setView(v){view='eye';reset();az=0;elv=0;}
+  let born=performance.now()/1000;
   function placeCamera(){
     const mineA=mine?mine.a:0;
     if(view==='eye'&&mine){
-      const x=Math.sin(mineA),z=Math.cos(mineA);cam.fov=(W<Hh?86:66);cam.position.set(x*(CR+.3),1.62,z*(CR+.3));
-      const yaw=mineA+Math.PI+az;cam.lookAt(cam.position.x+Math.sin(yaw)*3,cam.position.y-.2-elv*3,cam.position.z+Math.cos(yaw)*3);
+      const x=Math.sin(mineA),z=Math.cos(mineA);const t=performance.now()/1000,intro=Math.pow(Math.max(0,1-(t-born)/4),3);cam.fov=(W<Hh?86:66)*(.45+.55*zoom)+intro*16;cam.position.set(x*(CR+.3+intro*.9),1.62+intro*.7+Math.sin(t*.9)*.012,z*(CR+.3+intro*.9));
+      const yaw=mineA+Math.PI+az+Math.sin(t*.37)*.012;cam.lookAt(cam.position.x+Math.sin(yaw)*3,cam.position.y-.2-elv*3,cam.position.z+Math.cos(yaw)*3);
       mine.g.visible=false;cam.updateProjectionMatrix();return;
     }
     if(mine)mine.g.visible=true;
@@ -235,17 +257,21 @@ export function createGame3D(host,{modelForSeat,sideInset=()=>0}){
   const q=new THREE.Quaternion(),X=V(1,0,0);
   const loop=now=>{
     raf=requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000),k=1-Math.exp(-dt*9),t=now/1000;last=now;
+    if(!pointers.size&&(Math.abs(vx)>.0004||Math.abs(vy)>.0004)){turn(vx,vy);const f=Math.exp(-dt*6);vx*=f;vy*=f;}
     az+=(taz-az)*k;elv+=(tel-elv)*k;zoom+=(tzoom-zoom)*k;
     for(const e of seats.values()){
       let d=e.target-e.a;d=Math.atan2(Math.sin(d),Math.cos(d));e.a+=d*(1-Math.exp(-dt*4));
       e.g.position.set(Math.sin(e.a)*CR,0,Math.cos(e.a)*CR);e.g.rotation.y=e.a+Math.PI;
       const talk=e.voice==='talk';e.glow.material.opacity=talk?.6+Math.sin(t*8)*.3:0;
-      if(e.body)animate(e.body.userData,dt,t,talk);
+      e.fallen.visible=!!e.out;if(e.body){e.body.visible=!e.out;animate(e.body.userData,dt,t,talk);}
+      if(e.aim.visible)e.aim.scale.setScalar(1+Math.sin(t*5)*.08);
     }
     placeCamera();
     top.visible=cam.position.y<H-.3;chand.visible=cam.position.y<4.3||view==='eye';
     for(const b of bays)b.g.visible=cam.position.x*Math.sin(b.a)+cam.position.z*Math.cos(b.a)<WALL-.7;
-    lamp.intensity=85+Math.sin(t*3)*2;decor.update(t);
+    dark+=((game.night?1:0)-dark)*(1-Math.exp(-dt*1.6));
+    lamp.intensity=(85+Math.sin(t*3)*2)*(1-.5*dark);lamp.color.lerpColors(lampDay,lampNight,dark);
+    hemi.color.lerpColors(hemiDay,hemiNight,dark);warm.intensity=14*(1-.85*dark);renderer.toneMappingExposure=1.05-.3*dark;decor.update(t);
     scene.updateMatrixWorld();cam.updateMatrixWorld();placeLabels();
     if(composer)composer.render();else renderer.render(scene,cam);
   };
@@ -271,18 +297,18 @@ export function createGame3D(host,{modelForSeat,sideInset=()=>0}){
   }
   const sel=document.createElement('select');sel.id='gfx';sel.setAttribute('aria-label','کیفیت گرافیک');
   for(const [v,t] of [['low','گرافیک: کم'],['medium','گرافیک: متوسط'],['high','گرافیک: زیاد'],['ultra','گرافیک: اولترا']])sel.add(new Option(t,v));
-  sel.style.cssText='position:fixed;z-index:8;top:calc(68px + env(safe-area-inset-top,0px));left:12px;background:#101010;color:#f4f4f4;border:1px solid #292929;border-radius:8px;padding:6px 10px;font:12px Vazirmatn,sans-serif';
-  document.body.append(sel);
+  (document.getElementById('settings')||document.body).append(sel);
   let saved='';try{saved=localStorage.getItem('gfx')||'';}catch{}
   setQuality(saved||(small?'medium':'high'));sel.value=quality;sel.onchange=()=>setQuality(sel.value);ro.observe(host);
   function dispose(){
+    removeEventListener('pointermove',hover);
     freeFx();sel.remove();
     dead=true;cancelAnimationFrame(raf);ro.disconnect();
     el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('wheel',wheel);el.removeEventListener('dblclick',reset);
     for(const e of seats.values())removeEntry(e);seats.clear();
     scene.traverse(o=>{if(o.geometry)o.geometry.dispose();});renderer.dispose();el.remove();labels.remove();
   }
-  return {setSeats,setView,dispose,
+  return {setSeats,setGame,setView,dispose,
     get view(){return view;},
     // used by the automated tests and by the offline hero-image render
     debug:{quality:()=>quality,scene,camera:cam,renderer,seats,loaded:()=>[...seats.values()].every(e=>e.body),freeze(){cancelAnimationFrame(raf);},setHome(a){homeAz=a;}}};

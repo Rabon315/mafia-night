@@ -1,38 +1,37 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MAFIA ACADEMY — ورود و ثبت‌نام</title>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
-<style>
-:root{--gold:#B8B8B8;--gold2:#F4F4F4;--cream:#F4F4F4;--line:rgba(184,184,184,.38)}
-*{box-sizing:border-box}html{background:#050505}
-body{margin:0;min-height:100vh;color:var(--cream);font:16px/1.8 Vazirmatn,Tahoma,sans-serif;background:linear-gradient(#050505cc,#050505f2),url(assets/hero-poster.jpg) center top/cover no-repeat fixed;display:grid;place-items:center;padding:18px}
-.card{width:100%;max-width:640px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,#101010f2,#050505f5);padding:26px 26px 22px;box-shadow:0 30px 80px #000c,inset 0 0 50px #B8B8B80d;text-align:center}
-.brand{display:flex;flex-direction:column;align-items:center;cursor:pointer;text-decoration:none;color:var(--gold2)}.brand img{width:64px}.brand b{font:800 28px/1.1 Cinzel,Georgia,serif;letter-spacing:3px;direction:ltr}
-.sub{color:#929292;font-size:13px;margin:6px 0 16px}
-.tabs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}.tabs button{flex:1;margin:0;border:0;border-radius:0;background:#050505;color:#929292;padding:10px;font:700 15px inherit;cursor:pointer}.tabs button.on{background:linear-gradient(#F4F4F4,#681D25);color:#101010}
-input,select,button{font:inherit}input,select{width:100%;padding:11px 14px;margin:0 0 10px;border-radius:9px;border:1px solid #292929;background:#101010;color:var(--cream)}
-input::placeholder{color:#681D25}input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
-.go{width:100%;padding:12px;border-radius:9px;border:1px solid #F4F4F4;background:linear-gradient(#F4F4F4,#681D25);color:#101010;font-weight:900;cursor:pointer;box-shadow:0 0 22px #B8B8B840}.go:disabled{opacity:.5;cursor:wait}
-#msg{min-height:1.8em;color:#ff9c8a;font-size:14px;margin:8px 0 0}
-#reg{text-align:right}#reg[hidden]{display:none}
-.avrow{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:start;margin:4px 0 12px}#preview{width:170px;height:212px;border:1px solid var(--line);border-radius:12px;overflow:hidden}#preview svg{width:100%;height:100%;display:block}
-.phrow{display:flex;gap:14px;align-items:center;margin:8px 0 6px;padding:10px;border:1px dashed var(--line);border-radius:10px}.phprev{width:74px;height:74px;border-radius:50%;border:2px solid var(--gold);background:#101010 center/cover no-repeat;flex:none}
-.profile-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0 16px}.profile-choice{padding:5px!important;border:1px solid #292929!important;background:#101010!important;border-radius:10px!important;cursor:pointer}.profile-choice img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:7px}.profile-choice span{display:block;font-size:12px;color:#F4F4F4}.profile-choice.selected{border:2px solid var(--gold2)!important;box-shadow:0 0 12px #B8B8B866}
-.phrow button{width:auto;padding:7px 12px;margin:0 0 4px;border-radius:8px;border:1px solid #292929;background:#101010;color:var(--cream);cursor:pointer;font-size:13px}.hint{font-size:12px;color:#681D25}
-.back{display:inline-block;margin-top:14px;color:#929292;font-size:13px;text-decoration:none}.back:hover{color:var(--gold2)}
-@media(max-width:560px){.card{padding:20px 14px}.avrow{grid-template-columns:1fr}#preview{margin:0 auto;width:150px;height:188px}}
-</style></head><body>
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07130f"><title>MAFIA ACADEMY — ورود و ثبت‌نام</title>
+<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="site.css">
+<style>body{display:grid;place-items:center;padding:20px}
+.card{width:100%;max-width:640px;padding:28px clamp(16px,5vw,40px);background:linear-gradient(#10281f,#0a1b17);border:1px solid var(--line);border-radius:160px 160px 8px 8px;box-shadow:inset 0 0 0 6px #07130f,inset 0 0 0 7px #c6974a44,0 30px 70px #000a;text-align:center}
+.card .wordmark{justify-content:center;margin-top:18px}.card .wordmark img{width:66px;height:66px}
+.sub{color:var(--mute);margin:10px 0 18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;color:var(--mute);font:400 23px var(--display);padding:6px;cursor:pointer;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ivory);border-color:var(--wax)}
+form>input,#reg>input{width:100%;margin-bottom:10px}
+#submit{width:100%;margin-top:6px}
+#msg{color:var(--bad);min-height:1.8em;margin:8px 0 0}
+.lbl{display:block;font:400 19px var(--display);color:var(--brass2);margin:10px 0 4px}
+.back{display:inline-block;margin-top:10px;color:var(--mute);font-size:13px}
+.hint{font-size:12px;color:var(--mute)}
+.phrow{display:flex;gap:14px;align-items:center;padding:10px;border:1px dashed var(--line);border-radius:8px}.phprev{width:70px;height:70px;border-radius:50%;border:2px solid var(--brass);background:#06120f center/cover;flex:none}
+.profile-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+.profile-choice{padding:4px 4px 0;border:0;border-radius:4px;background:var(--ivory);color:var(--ink);cursor:pointer;font:400 13px var(--deco)}.profile-choice img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.profile-choice.selected{outline:3px solid var(--wax);outline-offset:2px}
+.avrow{display:grid;grid-template-columns:170px 1fr;gap:16px;margin:12px 0;text-align:start}#preview{width:170px;height:212px;border:4px double var(--brass);border-radius:8px;overflow:hidden}#preview svg{width:100%;height:100%;display:block}
+@media(max-width:560px){.card{border-radius:90px 90px 8px 8px}.avrow{grid-template-columns:1fr;justify-items:center}}</style><link rel="stylesheet" href="classic.css"></head><body>
 <main class="card">
-<a class="brand" href="index.html"><img src="assets/logo-mark.png" alt=""><b>MAFIA<br>ACADEMY</b></a>
+<a class="wordmark" href="index.html"><img src="assets/logo-mark.png" alt="">MAFIA<br>ACADEMY</a>
 <p class="sub">برای نشستن دور میز، وارد شو یا شخصیت خودت را بساز.</p>
 <div class="tabs"><button id="tLogin" class="on" type="button">ورود</button><button id="tReg" type="button">ثبت‌نام</button></div>
 <form id="form" autocomplete="on">
 <input id="name" placeholder="نام کاربری (۳ تا ۱۶ حرف)" maxlength="16" autocomplete="username" required>
 <input id="pw" type="password" placeholder="رمز عبور (حداقل ۶ کاراکتر)" autocomplete="current-password" required>
 <div id="reg" hidden><input id="pw2" type="password" placeholder="تکرار رمز عبور" autocomplete="new-password"> <input id="email" type="email" placeholder="ایمیل (ضروری)" maxlength="254" autocomplete="email">
- <b style="color:var(--gold2)">یک پروفایل آماده انتخاب کن یا شخصیت دلخواهت را بساز</b>
- <div class="phrow"><div id="phPrev" class="phprev" aria-hidden="true"></div><div><button type="button" id="phPick">انتخاب عکس پروفایل (اختیاری)</button> <button type="button" id="phClear" hidden>حذف</button><div class="hint">عکس پروفایل کنار نامت نشان داده می‌شود. بعداً هم می‌توانی عوضش کنی.</div><input type="file" id="photo" accept="image/*" hidden></div></div>
- <b style="color:var(--gold2)">انتخاب شخصیت از دنیای گادفادر</b><div id="profileChoices" class="profile-choices"></div><div class="hint">انتخاب پروفایل اختیاری است؛ بعداً هم قابل تغییر است.</div>
+ <b class="lbl">یک پروفایل آماده انتخاب کن یا شخصیت دلخواهت را بساز</b>
+ <div class="phrow"><div id="phPrev" class="phprev" aria-hidden="true"></div><div><button type="button" id="phPick" class="btn sm">انتخاب عکس پروفایل (اختیاری)</button> <button type="button" id="phClear" class="btn sm quiet" hidden>حذف</button><div class="hint">عکس پروفایل کنار نامت نشان داده می‌شود. بعداً هم می‌توانی عوضش کنی.</div><input type="file" id="photo" accept="image/*" hidden></div></div>
+ <b class="lbl">انتخاب شخصیت مافیایی (۱۶ تا)</b><div id="profileChoices" class="profile-choices"></div><div class="hint">انتخاب پروفایل اختیاری است؛ بعداً هم قابل تغییر است.</div>
  <div class="avrow"><div id="preview"></div><div id="fields"></div></div></div>
-<button class="go" id="submit" type="submit">ورود</button>
+<button class="btn pri lg" id="submit" type="submit">ورود</button>
 </form>
 <div id="msg" role="status"></div>
 <a class="back" href="index.html">← بازگشت به صفحه اصلی</a>
@@ -41,7 +40,7 @@ input::placeholder{color:#681D25}input:focus,select:focus{outline:2px solid var(
 <script src="avatar.js"></script>
 <script>
 const $=id=>document.getElementById(id);let mode='login',getAv,selectedProfile='';
-const profiles=[['vito','Don Vito'],['michael','Michael'],['sonny','Sonny'],['fredo','Fredo'],['kay','Kay'],['connie','Connie']];
+const profiles=[['vito','Don Vito'],['michael','Michael'],['sonny','Sonny'],['fredo','Fredo'],['kay','Kay'],['connie','Connie'],['gf_don','دون'],['gf_michael','وارث'],['gf_walk','غریبه'],['gf_cigar','سیگار برگ'],['gf_chair','صندلی ریاست'],['gf_rose','رز سرخ'],['gf_boss','پدرخوانده'],['gf_crew','دار و دسته'],['gf_cat','گربه'],['gf_heir','جانشین']];
 function renderProfileChoices(){const box=$('profileChoices');box.replaceChildren();profiles.forEach(([id,label])=>{const b=document.createElement('button');b.type='button';b.className='profile-choice'+(selectedProfile===id?' selected':'');b.innerHTML='<img src="assets/profiles/'+id+'.jpg" alt=""><span>'+label+'</span>';b.onclick=()=>{selectedProfile=id;renderProfileChoices();};box.append(b);});}
 const store=(k,v)=>{try{localStorage.setItem(k,v);}catch{}};
 function setMode(m){
@@ -71,7 +70,4 @@ $('form').onsubmit=async e=>{
   }catch{$('msg').textContent=location.protocol==='file:'?'فایل را دابل‌کلیک نکن؛ از طریق http://localhost/... باز کن.':'PHP جواب درست نمی‌دهد. Apache/MySQL روشن است و api.php کنار این صفحه است؟';}
   finally{$('submit').disabled=false;}
 };
-</script></body></html>
-<style>html,body{background:#000!important}nav#topbar,.dx-side,.dx-top{background:#000!important}.h-hat{width:150px!important;height:auto;filter:none!important}</style>
-<style>.h-art,.dx-hero::before,.about-poster{filter:grayscale(1) contrast(1.15) brightness(.7)!important}button.pri,.pri,.btn.pri,#submit,#tLogin.on,#tReg.on,#tLogin.active,#tReg.active{background:#7a1f2b!important;color:#fff!important;border-color:#a53445!important}input::placeholder{color:#777!important}</style>
-<link rel="stylesheet" href="buttons.css">
+</script><script src="life.js"></script><script src="juice.js"></script></body></html>
